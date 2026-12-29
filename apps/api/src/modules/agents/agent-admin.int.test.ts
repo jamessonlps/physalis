@@ -96,7 +96,7 @@ describe('[api:connections] create a connection: the text only once', () => {
   it('[api:connections] creation returns 201 with the psp_ text, Cache-Control: no-store and the summary (own agent, scopes, places with the path, 90 days by default); the text works in the core', async () => {
     clock.set(T0);
     const listId = aurora.lists[0]?.id ?? '';
-    const response = await client.post(connectionsUrl(aurora.id), 'connection-once', { name: 'Claude Code no notebook', scopes: ['tasks:write', 'docs:write'], places: [{ kind: 'list', id: listId }] });
+    const response = await client.post(connectionsUrl(aurora.id), 'connection-once', { name: 'Claude Code on the laptop', scopes: ['tasks:write', 'docs:write'], places: [{ kind: 'list', id: listId }] });
 
     expect(response.status).toBe(201);
     expect(response.headers.get('Cache-Control')).toBe('no-store');
@@ -104,10 +104,10 @@ describe('[api:connections] create a connection: the text only once', () => {
     const body = CreateConnectionResponse.parse(await response.json());
     expect(body.token).toMatch(MCP_TOKEN_PATTERN);
     expect(body.connection).toMatchObject({
-      name: 'Claude Code no notebook',
+      name: 'Claude Code on the laptop',
       kind: 'token',
       client: null,
-      agent: { name: 'Claude Code no notebook' },
+      agent: { name: 'Claude Code on the laptop' },
       scopes: ['tasks:write', 'docs:write'],
       places: [{ kind: 'list', id: listId }],
       createdAt: T0.toISOString(),

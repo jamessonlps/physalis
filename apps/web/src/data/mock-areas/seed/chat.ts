@@ -110,7 +110,7 @@ export function seedConversations(now: Date): StoredConversation[] {
       title: 'How hybrid search will work',
       updatedAt: at(now, 3),
       messages: [
-        { id: 'c-search-1', role: 'user', markdown: 'How hybrid search will work? Cite the sources.', createdAt: at(now, 3.05) },
+        { id: 'c-search-1', role: 'user', markdown: 'How will hybrid search work? Cite the sources.', createdAt: at(now, 3.05) },
         assistant('c-search-2', 3, now, {
           toolCalls: [{ id: 'tc-c', kind: 'search', label: 'Searched docs for "hybrid search"', resultCount: 1, status: 'done' }],
           markdown:

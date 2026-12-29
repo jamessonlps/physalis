@@ -18,10 +18,10 @@ function fakeToken(): string {
 
 const CONNECTION_SUMMARY = {
   id: CONNECTION,
-  name: 'Claude Code no notebook',
+  name: 'Claude Code on the laptop',
   kind: 'token',
   client: null,
-  agent: { id: CLAUDE, name: 'Claude Code no notebook' },
+  agent: { id: CLAUDE, name: 'Claude Code on the laptop' },
   createdBy: { id: ME_ID, name: 'John' },
   scopes: ['tasks:write'],
   places: [{ kind: 'space', id: SPACE, path: ['Personal'] }],
@@ -53,13 +53,13 @@ describe('[web:connections] creating a connection', () => {
     const secret = fakeToken();
     const { api, seen } = recorder({ token: secret, connection: CONNECTION_SUMMARY }, 201);
 
-    const created = await createConnection(api, WS, { name: 'Claude Code no notebook', scopes: ['tasks:write'], places: [{ kind: 'space', id: SPACE }], expiresInDays: 90 }, HIERARCHY, ME_ID);
+    const created = await createConnection(api, WS, { name: 'Claude Code on the laptop', scopes: ['tasks:write'], places: [{ kind: 'space', id: SPACE }], expiresInDays: 90 }, HIERARCHY, ME_ID);
 
     expect(seen).toEqual([
       {
         url: `/api/workspaces/${WS}/connections`,
         method: 'POST',
-        body: { name: 'Claude Code no notebook', scopes: ['tasks:write'], places: [{ kind: 'space', id: SPACE }], expiresInDays: 90 },
+        body: { name: 'Claude Code on the laptop', scopes: ['tasks:write'], places: [{ kind: 'space', id: SPACE }], expiresInDays: 90 },
       },
     ]);
     expect(created.secret).toBe(secret);
@@ -70,7 +70,7 @@ describe('[web:connections] creating a connection', () => {
   it('[web:connections] the idempotent repetition comes without the token text: the screen learns that the text was lost', async () => {
     const { api } = recorder({ connection: CONNECTION_SUMMARY }, 200);
 
-    const created = await createConnection(api, WS, { name: 'Claude Code no notebook', scopes: [], places: [{ kind: 'workspace' }], expiresInDays: null }, null, ME_ID);
+    const created = await createConnection(api, WS, { name: 'Claude Code on the laptop', scopes: [], places: [{ kind: 'workspace' }], expiresInDays: null }, null, ME_ID);
 
     expect(created.secret).toBeNull();
     expect(created.token.places[0]?.path).toEqual([{ id: SPACE, name: 'Personal', kind: 'space' }]);

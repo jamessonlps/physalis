@@ -19,8 +19,8 @@ const OUTPUT = ListWorkPeriodsOutput.parse({
     {
       id: SESSION,
       connectionId: CONNECTION,
-      name: 'Claude Code no notebook',
-      agent: { id: CLAUDE, name: 'Claude Code no notebook' },
+      name: 'Claude Code on the laptop',
+      agent: { id: CLAUDE, name: 'Claude Code on the laptop' },
       authorizedByUserId: ME_USER,
       state: 'open',
       startedAt: '2026-11-09T14:00:00.000Z',
@@ -35,7 +35,7 @@ const OUTPUT = ListWorkPeriodsOutput.parse({
       id: OLDER,
       connectionId: CONNECTION,
       name: 'Claude Code',
-      agent: { id: CLAUDE, name: 'Claude Code no notebook' },
+      agent: { id: CLAUDE, name: 'Claude Code on the laptop' },
       authorizedByUserId: OTHER_USER,
       state: 'closed',
       startedAt: '2026-11-08T10:00:00.000Z',
@@ -53,8 +53,8 @@ describe('[web:connections] a work period as the screens show it', () => {
     if (!open) throw new Error('missing period');
     expect(toAgentSession(open, CONTEXT)).toEqual({
       id: SESSION,
-      name: 'Claude Code no notebook',
-      agent: { id: CLAUDE, name: 'Claude Code no notebook', kind: 'agent' },
+      name: 'Claude Code on the laptop',
+      agent: { id: CLAUDE, name: 'Claude Code on the laptop', kind: 'agent' },
       authorizedBy: YOU,
       state: 'open',
       startedAt: '2026-11-09T14:00:00.000Z',

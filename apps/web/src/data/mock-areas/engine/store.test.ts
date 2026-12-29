@@ -212,11 +212,11 @@ describe('[web:connections] connections and work periods in the simulated mode',
   });
 
   it('[web:connections] creating makes the agent with the connection name and a psp_ text; editing renames the agent; revoking keeps the history', () => {
-    const created = createToken({ name: 'Aider no notebook', scopes: ['docs:write'], places: [{ kind: 'space', id: 'sp-personal' }], expiresInDays: 30 });
+    const created = createToken({ name: 'Aider on the laptop', scopes: ['docs:write'], places: [{ kind: 'space', id: 'sp-personal' }], expiresInDays: 30 });
     expect(created.secret).toMatch(/^psp_[A-Za-z0-9]{43}$/);
     const token = getState().tokens.find((item) => item.id === created.tokenId);
     expect(token).toMatchObject({ scopes: ['docs:write'], places: [{ kind: 'space', id: 'sp-personal' }], revokedAt: null });
-    expect(getState().actors[token?.agentId ?? '']?.name).toBe('Aider no notebook');
+    expect(getState().actors[token?.agentId ?? '']?.name).toBe('Aider on the laptop');
 
     expect(updateToken(created.tokenId, { name: 'Aider', scopes: [], places: [{ kind: 'workspace' }] })).toBe(true);
     expect(getState().actors[token?.agentId ?? '']?.name).toBe('Aider');

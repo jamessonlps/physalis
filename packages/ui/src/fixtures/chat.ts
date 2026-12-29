@@ -198,7 +198,7 @@ export const tasksAnswer: ChatMessageData = {
 export const citedQuestion: ChatMessageData = {
   id: 'm-u2',
   role: 'user',
-  markdown: 'How hybrid search will work? Cite the sources.',
+  markdown: 'How will hybrid search work? Cite the sources.',
   createdAt: '2026-10-27T09:10:00-03:00',
 };
 

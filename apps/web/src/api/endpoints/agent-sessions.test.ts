@@ -16,8 +16,8 @@ function period(overrides: Record<string, unknown> = {}) {
   return {
     id: SESSION,
     connectionId: CONNECTION,
-    name: 'Claude Code no notebook',
-    agent: { id: CLAUDE, name: 'Claude Code no notebook' },
+    name: 'Claude Code on the laptop',
+    agent: { id: CLAUDE, name: 'Claude Code on the laptop' },
     authorizedByUserId: ME_USER,
     state: 'open',
     startedAt: '2026-11-09T14:00:00.000Z',

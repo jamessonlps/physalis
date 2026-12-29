@@ -23,7 +23,7 @@ const meta = {
   parameters: { layout: 'fullscreen' },
   args: {
     state: 'ready',
-    connection: { id: 'tok-1', name: 'Claude Code no notebook' },
+    connection: { id: 'tok-1', name: 'Claude Code on the laptop' },
     period: endedSession,
     changes: sampleSessionChanges,
     now: NOW,

@@ -28,10 +28,10 @@ const OUTPUT = ListConnectionsOutput.parse({
   items: [
     {
       id: CONNECTION,
-      name: 'Claude Code no notebook',
+      name: 'Claude Code on the laptop',
       kind: 'token',
       client: null,
-      agent: { id: CLAUDE, name: 'Claude Code no notebook' },
+      agent: { id: CLAUDE, name: 'Claude Code on the laptop' },
       createdBy: { id: ME_ID, name: 'John' },
       scopes: ['tasks:write', 'attachments:write'],
       places: [
@@ -72,8 +72,8 @@ describe('[web:connections] a connection as the screens show it', () => {
       createdBy: { id: ME_ID, name: 'John', kind: 'human', isCurrentUser: true },
       openPeriod: null,
       id: CONNECTION,
-      name: 'Claude Code no notebook',
-      agent: { id: CLAUDE, name: 'Claude Code no notebook', kind: 'agent' },
+      name: 'Claude Code on the laptop',
+      agent: { id: CLAUDE, name: 'Claude Code on the laptop', kind: 'agent' },
       scopes: ['tasks:write', 'attachments:write'],
       createdAt: '2026-11-09T14:00:00.000Z',
       lastUsedAt: '2026-11-09T15:00:00.000Z',

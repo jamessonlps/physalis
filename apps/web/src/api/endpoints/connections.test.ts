@@ -14,10 +14,10 @@ const TRACE = '4bf92f3577b34da6a3ce929d0e0e4736';
 function summary(overrides: Record<string, unknown> = {}) {
   return {
     id: CONNECTION,
-    name: 'Claude Code no notebook',
+    name: 'Claude Code on the laptop',
     kind: 'token',
     client: null,
-    agent: { id: CLAUDE, name: 'Claude Code no notebook' },
+    agent: { id: CLAUDE, name: 'Claude Code on the laptop' },
     createdBy: { id: '00000000-0000-4000-8000-0000000000e1', name: 'John' },
     scopes: ['tasks:write'],
     places: [{ kind: 'space', id: SPACE, path: ['Personal'] }],

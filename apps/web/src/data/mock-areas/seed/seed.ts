@@ -618,7 +618,7 @@ export function createSeed(now: Date): AppState {
   const sessions: SessionRecord[] = [
     {
       id: SESSION_ID,
-      name: 'Claude Code no notebook',
+      name: 'Claude Code on the laptop',
       connectionId: CONNECTION_ID,
       agentId: CLAUDE,
       authorizedBy: YOU,
@@ -630,7 +630,7 @@ export function createSeed(now: Date): AppState {
     },
     {
       id: PAST_SESSION_ID,
-      name: 'Claude Code no notebook',
+      name: 'Claude Code on the laptop',
       connectionId: CONNECTION_ID,
       agentId: CLAUDE,
       authorizedBy: YOU,
@@ -698,7 +698,7 @@ export function createSeed(now: Date): AppState {
     tokens: [
       {
         id: CONNECTION_ID,
-        name: 'Claude Code no notebook',
+        name: 'Claude Code on the laptop',
         agentId: CLAUDE,
         createdBy: YOU,
         scopes: ['tasks:write', 'attachments:write', 'docs:write', 'docs:archive', 'structure:write'],

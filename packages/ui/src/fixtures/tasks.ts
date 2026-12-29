@@ -294,7 +294,7 @@ export const sampleSpacesWithSubfolders: SpaceNode[] = [
 export const sampleSession: AgentSession = {
   id: 'session-1',
   connectionId: 'tok-1',
-  name: 'Claude Code no notebook',
+  name: 'Claude Code on the laptop',
   agent: claudeCode,
   authorizedBy: you,
   state: 'open',
@@ -710,7 +710,7 @@ export const listOptions: ListOption[] = [
 
 export const claudeConnection: Connection = {
   id: 'tok-1',
-  name: 'Claude Code no notebook',
+  name: 'Claude Code on the laptop',
   kind: 'token',
   client: null,
   agent: claudeCode,
@@ -836,7 +836,7 @@ export const createdTokenSecret = 'psp_example_000000000000000000000000000000000
 export const endedSession: AgentSession = {
   id: 'session-0',
   connectionId: 'tok-1',
-  name: 'Claude Code no notebook',
+  name: 'Claude Code on the laptop',
   agent: claudeCode,
   authorizedBy: you,
   state: 'closed',
@@ -875,7 +875,7 @@ export const manySessions: AgentSession[] = Array.from({ length: 20 }, (_, index
   return {
     id: `session-day-${String(index)}`,
     connectionId: 'tok-1',
-    name: 'Claude Code no notebook',
+    name: 'Claude Code on the laptop',
     agent: claudeCode,
     authorizedBy: you,
     state: 'closed',

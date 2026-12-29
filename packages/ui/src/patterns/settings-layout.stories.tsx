@@ -37,7 +37,7 @@ export const WithPath: Story = {
   name: 'With path',
   args: {
     section: 'connections',
-    title: 'Claude Code no notebook',
+    title: 'Claude Code on the laptop',
     breadcrumb: [{ label: 'Connections', to: { kind: 'settings', section: 'connections' } }],
   },
 };

@@ -16,7 +16,7 @@ describe('simulated chat answers', () => {
   });
 
   it('cites sources in the question about hybrid search, with a code block and a claim without a source', () => {
-    const plan = planAnswer(getState(), 'How hybrid search will work? Cite the sources.', []);
+    const plan = planAnswer(getState(), 'How will hybrid search work? Cite the sources.', []);
     expect(plan.citations?.map((item) => item.n)).toEqual([1, 2, 3]);
     expect(plan.markdown).toContain('```sql');
     expect(plan.unsupportedClaims).toBe(1);
