@@ -1,0 +1,73 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta title="Guide/Getting started" />
+
+# Getting started
+
+This catalog is the Physalis design system. It shows everything the interface can use: tokens, primitives, domain components, layout patterns and whole screens. The guides in this section tell you how to use each piece and what not to do.
+
+## Who it is for
+
+- **Whoever connects screens to the backend.** Agents from any provider (Codex, Gemini, Claude) and people working in `apps/web`: routes, containers, data layer. You use the ready-made screens and pass data and callbacks. You don't design anything.
+- **Whoever designs.** Design tasks, run by Claude, which change `packages/ui`: tokens, components, patterns and screens, with stories and visual regression.
+
+## The golden rule
+
+**`apps/web` makes no visual decisions.** No `className`, no `style`, no CSS besides `src/styles.css` (which only imports the UI package CSS) and no visual library (Radix, lucide, sonner, cn, clsx, class-variance-authority, tailwind-merge, tw-animate-css, fonts). Everything on screen comes from `@physalis/ui`.
+
+The lint rejects those in `apps/web/src` and points to the Building a screen guide. Don't work around the rule: if the lint complained, a component is missing, not an exception.
+
+## How to find the right component
+
+Look from top to bottom and stop at the first one that fits:
+
+1. **Screens** (`Screens/...`): does the whole page already exist? My work, List and Board (with saved views, columns, grouping by field and bulk actions), Move task, Archived, Approvals, Agent plan, Search, Task (with tags, fields, checklists, comments, recurrence, reminders, attachments, dependencies and AI actions), Docs (the docs of a location), Doc (an open doc), Obsidian import, Notifications, Quick capture, AI chat, Sign in, First-time setup, Settings (Appearance, Account, Tags, Custom fields, Connections), Connection and Work period, Command palette, Page not found, Unexpected error and App states. A new route almost always just renders a screen.
+2. **Patterns** (`Patterns/...`): frame and composition. `AppShell` for the app, `SettingsLayout` for Settings, `AuthLayout` for Sign in and First-time setup, `StandalonePage` for states without the frame, `Page` and `PageHeader` for pages, `Section`, `Toolbar`, `Breadcrumb`, `Callout`, `FormField`.
+3. **Domain** (`Domain/...`): pieces with a meaning in Physalis, such as `TaskRow`, `TaskBoard`, `StatusBadge`, `RefChip`, `ActorAvatar`, `AssigneePicker`, `HierarchyPicker`, `CommandPalette`, `ShortcutsDialog`, `AgentSessionBanner`, `CategoryBadge` and, for task content, `TagChip`, `TagPicker`, `Checklist`, `CommentThread`, `CommentComposer`, `CustomFieldValue`, `CustomFieldEditor`, `RecurrencePicker`, `ReminderPicker`, `ReminderList` and `FavoriteToggle`. For organization: `ViewTabs` (with the unsaved changes notice), `ColumnSettings`, `CardFieldsSettings`, `BucketTitle`, `BulkActionBar`, `MoveDialog`, `ReparentDialog` and `PlanReview`. For AI chat: `ChatMessage`, `ChatComposer`, `ContextPicker`, `Citation`, `ModelPicker`, `ConversationList`, `AnswerActions`, `ToolCallTrace` and `CodeBlock`. Also `AttachmentDropzone`, `AttachmentList`, `DependencyList`, `DependencyPicker`, `BlockedMark`, `CloseBlockingDialog`, `FilterBuilder` (with `FilterSummary`), `AiSuggestion`, `SourceBadge` and, for docs, `DocPresence` and `AgentEditingNotice`.
+4. **Primitives** (`Primitives/...`): button, field, menu, dialog. Whoever connects screens rarely gets here; primitives are material for whoever designs.
+
+| I need... | Use |
+| --- | --- |
+| A new page with data | the screen under `Screens/`; if there is none, `MISSING_COMPONENT` |
+| Links between screens | `AppLink` with a destination (`my-work`, `search`, `list`, `board` (both accept `viewId`), `task`, `move-task`, `archived`, `approvals`, `approval`, `notifications`, `sign-in`, `onboarding`, `settings`, `agent-sessions` (with `connectionId`), `agent-session`, `docs` (with optional `location`), `doc` and `obsidian-import`), already wired to the router by the `LinkProvider` |
+| Saved views, columns, grouping by a field | the `views`, `buckets` and `view` props of List and Board (see Building a screen) |
+| Change, move or archive several tasks | the List already has the checkbox and the `BulkActionBar`; you only wire `onBulkChange`, `onBulkMove` and `onBulkArchive` |
+| Move a task, make it a subtask, promote it | `MoveDialog` and `ReparentDialog` in containers; `MoveTaskScreen` when it needs its own page |
+| Approve what an agent proposed | `ApprovalsScreen` and `PlanScreen` (which uses `PlanReview`) |
+| Tell that something worked or failed after an action | `toast()` from `@physalis/ui` (see Interaction patterns) |
+| Confirm something destructive | screens and components already confirm with `ConfirmDialog`; don't build dialogs in `apps/web` |
+| Pick a date | `DatePicker`; never the browser's native date input |
+| Command palette and shortcuts | `CommandPalette` (Ctrl+K) and `ShortcutsDialog` (?), mounted once in the top bar |
+| Create a task from any screen | `QuickCaptureScreen`, opened by the C key, mounted once with the palette |
+| AI chat on any screen | `ChatScreen` in the `AppShell` panel (`chat` prop), opened by `?chat=` (conversation id or `new`), by the Brain button in the top bar (`chat` of `AppTopBar`) and by the I key |
+| Docs of a space, folder or list | `DocsScreen` and `DocScreen`; docs show up in the sidebar through the `docs` field of each node in `spaces` (see Building a screen) |
+| Attach files to a task or doc | `AttachmentDropzone` and `AttachmentList`, already inside the task panel and the doc; in `TaskScreen` you wire the `attachments` group (`onUpload`, `onRetry` and `onRemove`) and in `DocScreen`, `onUploadFiles`, `onRetryUpload` and `onRemoveAttachment` |
+| Link tasks (blocks, blocked by, related) | the panel's Dependencies section; `TaskSummary.blockedBy` and `blocking` turn on the indicator on the row and the card |
+| Filter with AND, OR and groups | the `advancedFilter` prop of List and Board (`FilterBuilder` in the Advanced dialog) |
+| Write a description, suggest subtasks or create a filter with AI | the `ai` prop of Task and `advancedFilter.ai` of List; the result is always a preview that the person accepts or discards |
+| Favorite star | `FavoriteToggle`; favorites reach the sidebar through `favorites` of `AppSidebar` |
+| A color, a spacing, an icon | none of that in `apps/web`; ask for it with `MISSING_COMPONENT` |
+
+## When a component is missing
+
+Stop. Don't improvise a style, don't copy a component into `apps/web`, don't pass classes through props. Write one line per gap in the task report, in this format:
+
+```text
+MISSING_COMPONENT: <what is missing and where>
+```
+
+For example: `MISSING_COMPONENT: Settings screen with the time zone form, for the /settings route`. A design task creates what is missing in `packages/ui`, with stories, and the wiring continues afterwards.
+
+## The guides
+
+| Guide | File | What for |
+| --- | --- | --- |
+| Getting started | `getting-started.mdx` | this summary |
+| Principles | `principles.mdx` | the visual direction and why it is this way |
+| Layers and boundaries | `layers-and-boundaries.mdx` | where each thing lives, who edits it and the guard rails |
+| Building a screen | `building-a-screen.mdx` | route, container and screen, with an example from the code |
+| Interaction patterns | `interaction-patterns.mdx` | loading, empty, error, conflict, toasts, keyboard, forms |
+| Interface writing | `interface-writing.mdx` | tone, dates, numbers and names |
+| Tokens | `tokens.mdx` | each token, the categorical palette and how to ask for a new one |
+
+The files live in `packages/ui/src/docs/` and are written to be read outside Storybook too.

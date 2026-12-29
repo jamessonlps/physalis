@@ -1,0 +1,15 @@
+{
+  "name": "@physalis/dashboards",
+  "version": "0.0.0",
+  "private": true,
+  "license": "Apache-2.0",
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --project tsconfig.json",
+    "lint": "eslint src --max-warnings 0"
+  },
+  "dependencies": {
+    "@grafana/grafana-foundation-sdk": "0.0.22",
+    "@physalis/telemetry": "workspace:*"
+  }
+}

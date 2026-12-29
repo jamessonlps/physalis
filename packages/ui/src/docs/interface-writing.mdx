@@ -1,0 +1,157 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta title="Guide/Interface writing" />
+
+# Interface writing
+
+Words on screen are there to help people understand and act. Write as if explaining to a colleague. English is the reference; the rules on tone and structure also apply to Brazilian Portuguese (pt-BR).
+
+## Where the text lives
+
+Interface text lives in the `@physalis/i18n` catalog, not in the screen: `packages/i18n/src/en/<area>.ts` defines the keys and `packages/i18n/src/pt-BR/<area>.ts` translates them.
+
+To write a new message:
+
+1. Pick the area of the subject (`connections`, `account`...); what serves several screens (Cancel, Save, Try again) already is, or goes, in `common`.
+2. Add the key in both languages, in camelCase and without repeating the area name. With a parameter, the message is a function of an object: ``createdTitle: (p: { name: string }) => `Connection created: ${p.name}` ``.
+3. In the screen, `import { m } from '@physalis/i18n'` and use `m.connections.createdTitle({ name })`. A file that imports the package can no longer have loose text (the lint rejects it).
+4. Counts use the `plural` that the catalog file receives, never `n === 1` in the screen.
+5. Emphasis or a link in the middle of a sentence uses a mark (`'<muted>in</muted>'`, `<name/>`) with `RichMessage`. What the person typed never goes into the message text: it becomes an empty mark.
+6. Commands, file names and configuration snippets are not translated.
+
+## Tone
+
+- Direct and calm. Say what happened and what to do; no "Oops!", no exclamation marks, no apologies.
+- From the user's point of view: "Revoke connection", not "Delete token".
+- Active voice and simple verbs: "Create the first task", "Try again".
+- One idea per sentence. If it needed too many commas, split it in two.
+
+## Capitalization
+
+- **Sentence case** in sentences, titles and buttons: "New task", "My work", "Undo period". Never "New Task".
+- Proper names keep their spelling: Physalis, Claude Code, Codex, Obsidian.
+- No all caps for labels and section headings.
+
+## Buttons and actions
+
+- Start with the verb and say exactly what happens: "Create and open", "Apply my change on top", "Clear filters".
+- The same action has the same name through the whole flow: the "Revoke" button opens "Revoke Codex connection?", confirms with "Revoke connection" and reports "Connection revoked".
+- The way-out button says how things stay: "Cancel", "Keep connection", "Keep current version".
+
+## Dates and times
+
+Use the functions in `packages/ui/src/lib/format.ts`; they already follow these rules.
+
+| Situation | Form | Function |
+| --- | --- | --- |
+| Full date | Oct 27, 2026 | `formatDate` |
+| Short date, near today | Today, Tomorrow, Yesterday | `formatShortDate` |
+| Short date, same year | Nov 5 | `formatShortDate` |
+| Short date, another year | Jan 5, 2027 | `formatShortDate` |
+| With weekday | Tuesday, Oct 27, 2026 | `formatLongDate` |
+| Time | 2:32 PM | `formatTime` |
+| Date and time | Oct 27, 2026 at 2:32 PM | `formatDateTime` |
+| How long ago | just now, 5 min ago, 2 h ago, yesterday, 3 days ago | `formatRelativeTime` |
+| Time left | 42 min, 1 h 05 min | `formatTimeLeft` |
+| Time left, long span | 42 min, 3 days 4 h, 364 days | `formatLongTimeLeft` |
+| Valid until | until 2:32 PM (today); until Nov 23, 2027 at 2:32 PM (another day) | `formatUntil` |
+| Validity of a connection | Expires in 42 min, at 3:12 PM; Expires in 364 days, on Nov 23, 2027 at 2:32 PM | `formatExpiry` |
+| Week (Sunday to Saturday) | Week of Nov 22–28, 2026; across years, each date carries its own: Week of Dec 27, 2026 – Jan 2, 2027 | `formatWeekRange` |
+
+The agent's connection is "connection" on screen, and the set of its writes is the "period" ("Period in progress", "Closed on Oct 27, 2026 at 2:30 PM"); a period that ends on another day shows the date, not only the time. A connection with no expiry says "No expiration", never "unlimited" or "infinite".
+
+## Numbers
+
+- Comma as the thousands separator and period as the decimal one: 1,284 items, 1.5 h.
+- Estimate: 45 min, 2 h, 1 h 30 min (`formatEstimate`). People can type "2h", "1h30", "1.5 h" or "45m".
+- Progress counts: 3/4, 1 of 3 done.
+- Numbers in columns use tabular figures (`tabular-nums`) to align.
+
+## Plurals
+
+- Use the plural tools: "1 task", "3 tasks", "1 result", "6 results".
+- Zero is rarely "0 tasks": prefer an empty state sentence ("No tasks in this list", "Nothing overdue").
+- Lists of things use commas and "and" (`formatList`): "the status and the description", "a, b, and c".
+
+## Domain names
+
+| Concept | In the interface |
+| --- | --- |
+| Status groups | Not started, Active, Closed |
+| Default statuses of a list | To do, In progress, Done (the ones the API creates) |
+| Priorities | Urgent, High, Normal, No priority (in the row column, "None") |
+| Task types | Task, Bug, Improvement, Research, Milestone |
+| Hierarchy | Space › Folder › List |
+| The person using the app | You |
+| Agent | the agent name and "(agent)" or the "agent" label next to it |
+| Ref | always as it appears: TASK-123, uppercase with a hyphen |
+| Categorical palette colors | Gray, Brown, Orange, Yellow, Green, Teal, Blue, Purple, Pink, Red |
+| Task content | Tag, Custom field (Text, Number, Date, Dropdown), Checklist and item, Comment, Repeat, Reminder, Favorite |
+| States of a reminder | Scheduled, Sent, Recovered, Failed |
+| Content actions | Create tag, Add checklist, Comment, Add reminder, Add to favorites and Remove from favorites (always the same words on the button, the toast and the accessible name) |
+| Views | View, List, Board, Save, Discard, Save as new view, Duplicate, Delete view; "Unsaved changes in List" |
+| Organization | Move, Make subtask of…, Promote to task, Archive, Restore, Archived; "3 selected" in the bulk bar |
+| AI chat | The assistant is called Brain; the panel, AI chat; the list, Conversation history; New conversation, Rename, Delete conversation; Add to context (+ menu); Send, Stop response |
+| Actions on an answer | Copy response, Save as doc, Save as task, Good response, Bad response; Sources; "1 claim in this answer has no source among the items checked." |
+| Brain lookups | in the past tense, with the search term in quotes: Searched tasks and docs for "pgvector", Read TASK-135 |
+| Docs | Doc, New doc, Docs here, All docs, "Blank doc"; "You and Codex (agent) are editing"; "Claude Code (agent) is writing in this doc" |
+| Search | Search; Type filter: Tasks and docs, Tasks only, Docs only; "By meaning" badge; "Docs have no status"; notice "Search by meaning is unavailable" (without naming provider, model, space or "local"); toast "Search restarted" |
+| Attachments | Attachment, Choose files, Drop files here, Uploading, Try again, Remove attachment and Keep attachment; "is larger than 25 MB" |
+| Dependencies | Blocked by, Blocks, Related to, Add link, Blocked (the indicator); "Close TASK-104?" with Close task and Keep open |
+| Filter | Filter (quick), Advanced, Advanced filter, Condition, Group, "Match All (AND) / Any (OR) of the conditions", Apply filter, Remove advanced filter, Filter summary |
+| AI in the app | Write with AI, Rewrite with AI, Suggest subtasks, Filter with AI; Brain "suggested this description"; Use description, Create 3 subtasks, Review in builder, Regenerate, Discard; "Based on the title and 3 subtasks" |
+| Import | Obsidian import, Imports, Imported notes, Failures, Unresolved links, "Retry all"; the origin is the note path in the vault |
+| My work | My work; Overdue, Week and Done blocks; Previous week, Next week, This week (only outside the current week); Expand all, Collapse all; "Nothing for this week."; "Showing 200 of 312 tasks, soonest due first."; list without a space: No space › Unavailable list |
+| Agent plans | Approvals, Agent plan, Approve and apply, Reject plan; states Pending, Applied, Rejected, Expired, Revision conflict and Failed |
+
+A path uses the › sign between levels: "Physalis › Platform › Backend".
+
+## Error messages
+
+Every error message answers three questions, in this order: what didn't work, what that changed and what to do.
+
+- "The tasks didn't load. Nothing was changed. Try again; if this keeps happening, reload the page."
+- "TASK-104 changed while you were editing. Codex changed the status. Your change wasn't saved."
+- "Couldn't copy. The browser blocked the clipboard."
+
+Don't blame the person, don't use technical codes on their own ("Error 409") and don't say "something went wrong" without saying what.
+
+## AI chat
+
+- Brain speaks like the rest of the interface: direct, no exclamation marks, no apologies. Failures answer the three questions and **never name a provider, model, space or "Local only"** (the picker is where people choose). The sentences, from `chatFailureText`:
+  - Limit: "Daily limit reached" / "The limit of $5.00 per day was reached and resets in 9 h 30 min. Choose another model to continue now." (without the numbers: "The daily limit was reached. Choose another model to continue now.").
+  - Retry: "No response received" / "The AI service didn't respond. Nothing was changed. Try again or choose another model."; "Too many responses are in progress. Wait a few seconds and try again."; "The response was cut off before the end. Nothing was changed. Try again."; "The connection to the server dropped. Nothing was changed. Check your connection and try again."; "Something failed on our side. Nothing was changed. Try again."
+  - Setup: "AI needs setup" / "The server couldn't use this model. Check the models in Settings > AI or choose another one."
+  - Context: "This context needs another model" / "This model can't read some items in the context. Choose a model that runs on this machine or remove the items from the context."
+- Stopping and failing have different sentences: "You stopped the response." and "The answer is incomplete."
+- Question suggestions are complete questions, in the voice of the person asking, without list or space names ("Which tasks have no assignee?").
+- Chat notices don't repeat the question, the answer or the name of the context item: "Conversation renamed", "An item in the context no longer exists". A file citation is a link named after the ref ("Open FILE-3") and shows no button when the file can no longer be downloaded.
+
+## AI, attachments and filters
+
+- The app's AI is called Brain, as in chat, and never talks about itself: the card says "Brain suggested this description". The button that asks for it uses the verb of the job ("Write with AI", "Suggest subtasks"), and the one that accepts repeats the result ("Use description").
+- Always say what Brain read: "Based on the title and 3 subtasks". If the result isn't applied on its own, say so ("Nothing is applied before you review it").
+- AI and upload errors follow the three questions: "Brain didn't respond. The description wasn't written and nothing was changed. Try again." and "The connection dropped during the upload. The file wasn't attached."
+- A filter summary is a sentence with "and", "or" and "nor", values capitalized as they appear in the app (Urgent, In progress) and dates like Nov 5, 2026: "Type is neither Bug nor Milestone and Due date is before Nov 5, 2026".
+- File sizes in the language's format (`formatBytes`): 412 KB, 3.4 MB.
+
+## Golden set queue
+
+Talk about the rating as the reader's own: "Your reason", "Your question", "Accepted by you on Nov 12, 2026 at 8:20 AM". Causes have short names (Search, Ranking, Context, Reasoning, Outdated data, Other) and, in the picker, the reason in parentheses. The header count is "1 answer to review", "3 answers to review" or "Nothing to review"; claims without a source, "1 claim with no source" and "2 claims with no source". Never name the provider or the model in the queue.
+
+## Empty states
+
+An empty state is an invitation: say what is missing and the next step. "No tasks in this list. Create the first task here or ask an agent to import your notes."
+
+## Text for screen readers
+
+Accessible labels are writing too: "Status: In progress", "Copy TASK-118", "Open navigation", "Add task to To do". They come from the catalog, in the interface language.
+
+## Brazilian Portuguese
+
+The English catalog defines the keys; the pt-BR catalog is always complete. pt-BR follows the same tone and sentence case, with its own conventions:
+
+- Zero needs the `zero` form of `plural` ("0 itens").
+- Dates are numeric, day first (27/10/2026), with a 24-hour clock (14:32); weekdays and months are lowercase in the middle of a sentence.
+- Numbers use a period for thousands and a comma for decimals (1.284; 1,5 h), and lists end with "e".
+- Product terms are the ones already in the pt-BR catalog: reuse them instead of translating again.

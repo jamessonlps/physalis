@@ -1,0 +1,348 @@
+name: physalis-prod
+
+x-ops-env: &ops-env
+  DATABASE_URL: postgres://${POSTGRES_USER:-physalis}:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env.prod}@postgres:5432/${POSTGRES_DB:-physalis}
+  BACKUP_MASTER_KEY_FILE: /run/physalis/master-key
+  BACKUP_FOLDER: /backups
+  OPS_WORK_DIR: /var/lib/physalis/work
+  OPS_PG_TOOLS: direct
+  TELEMETRY_ENABLED: ${PROD_TELEMETRY:-false}
+  OTEL_EXPORTER_OTLP_ENDPOINT: http://lgtm:4318
+  OTEL_DEPLOYMENT_ENVIRONMENT: production
+  S3_ENDPOINT: http://seaweedfs:8333
+  S3_BUCKET: ${S3_BUCKET:-physalis-attachments}
+  S3_REGION: us-east-1
+  S3_ACCESS_KEY_ID: ${S3_ACCESS_KEY_ID:?set S3_ACCESS_KEY_ID in .env.prod (pnpm run prod:keys generates the S3 credentials)}
+  S3_SECRET_ACCESS_KEY: ${S3_SECRET_ACCESS_KEY:?set S3_SECRET_ACCESS_KEY in .env.prod (pnpm run prod:keys generates the S3 credentials)}
+
+services:
+  postgres:
+    image: pgvector/pgvector:0.8.6-pg18@sha256:2ba9ca5f2e7daa0f0e7723cba1ee9167bab54efd3640516a44ac1a928dd67e7a
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-physalis}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env.prod}
+      POSTGRES_DB: ${POSTGRES_DB:-physalis}
+      POSTGRES_INITDB_ARGS: "--locale-provider=builtin --builtin-locale=C.UTF-8"
+    volumes:
+      - data_postgres:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+      start_period: 20s
+    mem_limit: 768m
+
+  migrate:
+    build: &build-ops
+      context: ../..
+      dockerfile: infra/prod/Dockerfile
+      target: ops
+    command: ["node", "src/migrate/main.ts"]
+    restart: "no"
+    environment: *ops-env
+    volumes:
+      - type: bind
+        source: ${BACKUP_KEY_FILE:?use pnpm run prod:*, which resolves BACKUP_KEY_FILE}
+        target: /run/physalis/master-key
+        read_only: true
+      - type: bind
+        source: ${BACKUP_HOST_DIR:?use pnpm run prod:*, which resolves BACKUP_HOST_DIR}
+        target: /backups
+      - work_migrate:/var/lib/physalis/work
+    depends_on:
+      postgres:
+        condition: service_healthy
+      seaweedfs-init:
+        condition: service_completed_successfully
+    healthcheck:
+      disable: true
+    mem_limit: 512m
+
+  api:
+    build:
+      context: ../..
+      dockerfile: infra/prod/Dockerfile
+      target: api
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgres://${POSTGRES_USER:-physalis}:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env.prod}@postgres:5432/${POSTGRES_DB:-physalis}
+      API_HOST: 0.0.0.0
+      API_PORT: "3001"
+      ALLOWED_ORIGINS: http://127.0.0.1:${APP_PORT:-8080},http://localhost:${APP_PORT:-8080}
+      MCP_ALLOWED_ORIGINS: ""
+      MCP_RATE_LIMIT_PER_MINUTE: ${MCP_RATE_LIMIT_PER_MINUTE:-120}
+      MCP_RESPONSE_TOKEN_LIMIT: ${MCP_RESPONSE_TOKEN_LIMIT:-8000}
+      COOKIE_SECURE: "false"
+      API_VALIDATE_RESPONSES: ${API_VALIDATE_RESPONSES:-false}
+      TELEMETRY_ENABLED: ${PROD_TELEMETRY:-false}
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://lgtm:4318
+      OTEL_DEPLOYMENT_ENVIRONMENT: production
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+      AI_PROVIDER: ${AI_PROVIDER:-auto}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      GOOGLE_GENERATIVE_AI_API_KEY: ${GOOGLE_GENERATIVE_AI_API_KEY:-}
+      OLLAMA_BASE_URL: ${OLLAMA_BASE_URL:-}
+      ANTHROPIC_BASE_URL: ${ANTHROPIC_BASE_URL:-}
+      OPENAI_BASE_URL: ${OPENAI_BASE_URL:-}
+      AI_DAILY_LIMIT_USD: ${AI_DAILY_LIMIT_USD:-5}
+      AI_LIMIT_ANTHROPIC_USD: ${AI_LIMIT_ANTHROPIC_USD:-}
+      AI_LIMIT_OPENAI_USD: ${AI_LIMIT_OPENAI_USD:-}
+      AI_LIMIT_GOOGLE_USD: ${AI_LIMIT_GOOGLE_USD:-}
+      AI_LIMIT_OLLAMA_USD: ${AI_LIMIT_OLLAMA_USD:-}
+      AI_MAX_IN_FLIGHT: ${AI_MAX_IN_FLIGHT:-3}
+      AI_MAX_STEPS: ${AI_MAX_STEPS:-8}
+      AI_CALL_TIMEOUT_SECONDS: ${AI_CALL_TIMEOUT_SECONDS:-120}
+      AI_EMBEDDING_MODEL: ${AI_EMBEDDING_MODEL:-}
+      AI_EMBEDDING_LOCAL_MODEL: ${AI_EMBEDDING_LOCAL_MODEL:-}
+      AI_APP_MODEL: ${AI_APP_MODEL:-}
+      AI_APP_LOCAL_MODEL: ${AI_APP_LOCAL_MODEL:-}
+      SECRETS_KEY: ${SECRETS_KEY:-}
+      LANGFUSE_PUBLIC_KEY: ${LANGFUSE_PUBLIC_KEY:-}
+      LANGFUSE_SECRET_KEY: ${LANGFUSE_SECRET_KEY:-}
+      LANGFUSE_BASE_URL: ${LANGFUSE_BASE_URL:-}
+      S3_ENDPOINT: http://seaweedfs:8333
+      S3_BUCKET: ${S3_BUCKET:-physalis-attachments}
+      S3_REGION: us-east-1
+      S3_ACCESS_KEY_ID: ${S3_ACCESS_KEY_ID:?set S3_ACCESS_KEY_ID in .env.prod (pnpm run prod:keys generates the S3 credentials)}
+      S3_SECRET_ACCESS_KEY: ${S3_SECRET_ACCESS_KEY:?set S3_SECRET_ACCESS_KEY in .env.prod (pnpm run prod:keys generates the S3 credentials)}
+      BACKUP_BROWSE_ROOT: /backups-root
+      BACKUP_BROWSE_ROOT_LABEL: ${BACKUP_HOST_DIR:?use pnpm run prod:*, which resolves BACKUP_HOST_DIR}
+    volumes:
+      - ${BACKUP_HOST_DIR:?use pnpm run prod:*, which resolves BACKUP_HOST_DIR}:/backups-root:ro
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      seaweedfs-init:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:3001/health/ready"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 20s
+    mem_limit: 384m
+
+  web:
+    build:
+      context: ../..
+      dockerfile: infra/prod/Dockerfile
+      target: web
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${APP_PORT:-8080}:8080"
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 5s
+    mem_limit: 96m
+
+  backup:
+    build: *build-ops
+    command: ["node", "src/scheduler/main.ts"]
+    restart: unless-stopped
+    stop_grace_period: 30s
+    environment: *ops-env
+    volumes:
+      - type: bind
+        source: ${BACKUP_KEY_FILE:?use pnpm run prod:*, which resolves BACKUP_KEY_FILE}
+        target: /run/physalis/master-key
+        read_only: true
+      - type: bind
+        source: ${BACKUP_HOST_DIR:?use pnpm run prod:*, which resolves BACKUP_HOST_DIR}
+        target: /backups
+      - work_backup:/var/lib/physalis/work
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      seaweedfs-init:
+        condition: service_completed_successfully
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - >-
+          test "$$(psql "$$DATABASE_URL" -XtAc "SELECT ops_heartbeat_at > now() - interval '2 minutes' FROM backup_settings")" = t
+      interval: 15s
+      timeout: 10s
+      retries: 4
+      start_period: 30s
+    mem_limit: 768m
+
+  worker:
+    build:
+      context: ../..
+      dockerfile: infra/prod/Dockerfile
+      target: worker
+    restart: unless-stopped
+    stop_grace_period: 30s
+    environment:
+      DATABASE_URL: postgres://${POSTGRES_USER:-physalis}:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env.prod}@postgres:5432/${POSTGRES_DB:-physalis}
+      WORKER_HEARTBEAT_FILE: /tmp/physalis-worker.heartbeat
+      S3_ENDPOINT: http://seaweedfs:8333
+      S3_BUCKET: ${S3_BUCKET:-physalis-attachments}
+      S3_REGION: us-east-1
+      S3_ACCESS_KEY_ID: ${S3_ACCESS_KEY_ID:?set S3_ACCESS_KEY_ID in .env.prod (pnpm run prod:keys generates the S3 credentials)}
+      S3_SECRET_ACCESS_KEY: ${S3_SECRET_ACCESS_KEY:?set S3_SECRET_ACCESS_KEY in .env.prod (pnpm run prod:keys generates the S3 credentials)}
+      TELEMETRY_ENABLED: ${PROD_TELEMETRY:-false}
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://lgtm:4318
+      OTEL_DEPLOYMENT_ENVIRONMENT: production
+      SECRETS_KEY: ${SECRETS_KEY:-}
+      AI_PROVIDER: ${AI_PROVIDER:-}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      GOOGLE_GENERATIVE_AI_API_KEY: ${GOOGLE_GENERATIVE_AI_API_KEY:-}
+      OLLAMA_BASE_URL: ${OLLAMA_BASE_URL:-}
+      ANTHROPIC_BASE_URL: ${ANTHROPIC_BASE_URL:-}
+      OPENAI_BASE_URL: ${OPENAI_BASE_URL:-}
+      AI_DAILY_LIMIT_USD: ${AI_DAILY_LIMIT_USD:-}
+      AI_LIMIT_ANTHROPIC_USD: ${AI_LIMIT_ANTHROPIC_USD:-}
+      AI_LIMIT_OPENAI_USD: ${AI_LIMIT_OPENAI_USD:-}
+      AI_LIMIT_GOOGLE_USD: ${AI_LIMIT_GOOGLE_USD:-}
+      AI_LIMIT_OLLAMA_USD: ${AI_LIMIT_OLLAMA_USD:-}
+      AI_MAX_IN_FLIGHT: ${AI_MAX_IN_FLIGHT:-}
+      AI_MAX_STEPS: ${AI_MAX_STEPS:-}
+      AI_CALL_TIMEOUT_SECONDS: ${AI_CALL_TIMEOUT_SECONDS:-}
+      AI_EMBEDDING_MODEL: ${AI_EMBEDDING_MODEL:-}
+      AI_EMBEDDING_LOCAL_MODEL: ${AI_EMBEDDING_LOCAL_MODEL:-}
+      AI_APP_MODEL: ${AI_APP_MODEL:-}
+      AI_APP_LOCAL_MODEL: ${AI_APP_LOCAL_MODEL:-}
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      postgres:
+        condition: service_healthy
+      seaweedfs-init:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "node", "src/health/main.ts"]
+      interval: 15s
+      timeout: 10s
+      retries: 4
+      start_period: 30s
+    mem_limit: 320m
+
+  collab:
+    build:
+      context: ../..
+      dockerfile: infra/prod/Dockerfile
+      target: collab
+    restart: unless-stopped
+    stop_grace_period: 30s
+    environment:
+      DATABASE_URL: postgres://${POSTGRES_USER:-physalis}:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env.prod}@postgres:5432/${POSTGRES_DB:-physalis}
+      ALLOWED_ORIGINS: http://127.0.0.1:${APP_PORT:-8080},http://localhost:${APP_PORT:-8080}
+      COLLAB_HOST: 0.0.0.0
+      COLLAB_PORT: 3002
+      TELEMETRY_ENABLED: ${PROD_TELEMETRY:-false}
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://lgtm:4318
+      OTEL_DEPLOYMENT_ENVIRONMENT: production
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:3002/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 30s
+    mem_limit: 320m
+
+  seaweedfs:
+    image: chrislusf/seaweedfs:4.52
+    restart: unless-stopped
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - >-
+        printf '{"identities":[{"name":"app","credentials":[{"accessKey":"%s","secretKey":"%s"}],"actions":["Read","List","Write"]}]}'
+        "$$S3_ACCESS_KEY_ID" "$$S3_SECRET_ACCESS_KEY" > /tmp/s3.json;
+        chown seaweed /tmp/s3.json; chmod 600 /tmp/s3.json;
+        exec /entrypoint.sh server -s3 -s3.config=/tmp/s3.json -ip.bind=0.0.0.0 -master.volumeSizeLimitMB=128
+    environment:
+      S3_ACCESS_KEY_ID: ${S3_ACCESS_KEY_ID:?set S3_ACCESS_KEY_ID in .env.prod (pnpm run prod:keys generates the S3 credentials)}
+      S3_SECRET_ACCESS_KEY: ${S3_SECRET_ACCESS_KEY:?set S3_SECRET_ACCESS_KEY in .env.prod (pnpm run prod:keys generates the S3 credentials)}
+      GOMEMLIMIT: 336MiB
+    volumes:
+      - data_seaweedfs:/data
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8333/healthz"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
+    mem_limit: 448m
+
+  seaweedfs-init:
+    image: chrislusf/seaweedfs:4.52
+    restart: "no"
+    depends_on:
+      seaweedfs:
+        condition: service_healthy
+    environment:
+      S3_BUCKET: ${S3_BUCKET:-physalis-attachments}
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - >-
+        for i in $$(seq 1 30); do
+        if echo 's3.bucket.list' | weed shell -master=seaweedfs:9333 2>/dev/null | grep -qE "^[[:space:]]+$$S3_BUCKET[[:space:]]"; then
+        echo "bucket $$S3_BUCKET ready"; exit 0; fi;
+        echo "s3.bucket.create -name $$S3_BUCKET" | weed shell -master=seaweedfs:9333 >/dev/null 2>&1 && continue;
+        sleep 2; done;
+        echo "could not create the bucket $$S3_BUCKET" >&2; exit 1
+    healthcheck:
+      disable: true
+    mem_limit: 128m
+
+  lgtm:
+    image: grafana/otel-lgtm:0.39.0
+    profiles: [diagnostic]
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${PROD_GRAFANA_PORT:-3300}:3000"
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-}
+      GF_AUTH_ANONYMOUS_ENABLED: "false"
+      PROMETHEUS_EXTRA_ARGS: "--storage.tsdb.retention.time=7d --storage.tsdb.retention.size=1GB"
+      LOKI_EXTRA_ARGS: "-store.retention=168h -compactor.retention-enabled=true -compactor.delete-request-store=filesystem"
+      TEMPO_EXTRA_ARGS: "-backend-worker.compaction.block-retention=168h -backend-scheduler.provider.work.compaction.block-retention=168h"
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /otel-lgtm/physalis/dashboards/overview.json
+      GF_USERS_HOME_PAGE: /d/physalis-overview
+      GF_USERS_DEFAULT_LANGUAGE: en-US
+      GF_DATE_FORMATS_FULL_DATE: YYYY-MM-DD HH:mm:ss
+      GF_DATE_FORMATS_INTERVAL_DAY: MM-DD
+      GF_DATE_FORMATS_INTERVAL_MONTH: YYYY-MM
+    command:
+      - sh
+      - -c
+      - >-
+        if [ -z "$$GF_SECURITY_ADMIN_PASSWORD" ]; then echo 'set GRAFANA_ADMIN_PASSWORD in .env.prod' >&2; exit 1; fi;
+        exec /otel-lgtm/run-all.sh
+    volumes:
+      - data_lgtm:/data
+      - ../observability/grafana/dashboards:/otel-lgtm/physalis/dashboards:ro
+      - ../observability/grafana/provisioning/dashboards:/otel-lgtm/grafana/conf/provisioning/dashboards:ro
+      - ../observability/grafana/alerting:/otel-lgtm/grafana/conf/provisioning/alerting:ro
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:3000/api/health >/dev/null"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 60s
+    mem_limit: 2g
+
+volumes:
+  data_postgres:
+  work_backup:
+  work_migrate:
+  data_lgtm:
+  data_seaweedfs:

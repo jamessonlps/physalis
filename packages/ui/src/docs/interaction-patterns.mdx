@@ -1,0 +1,222 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta title="Guide/Interaction patterns" />
+
+# Interaction patterns
+
+How the interface behaves in recurring situations. The screens and components of `packages/ui` already follow these patterns; this guide explains why, for whoever connects screens and for whoever designs a new one.
+
+## States of a screen
+
+Every screen that loads data has at least four states, and each one has its own story under `Screens/`.
+
+### Loading
+
+- Skeletons shaped like the content that is coming (`TaskRowSkeleton`, `BoardCardSkeleton`), never a spinner in the middle of the page. The page doesn't jump when the data arrives.
+- The container sets `aria-busy` and a text for screen readers ("Loading tasks").
+- The page header appears as soon as it exists: the list name arrives before the tasks.
+- Actions in progress use the `loading` prop of `Button`, which blocks further clicks.
+
+### Empty
+
+- `EmptyState` with `kind="empty"`, a title that says what is missing and a sentence that says what to do. When it makes sense, one action: create the first task, clear filters.
+- Everything done is different from empty: `kind="done"` ("Nothing overdue or due this week").
+- No results because of filters or search: `kind="no-results"`, with the way back (Clear filters, check the spelling).
+
+### Error
+
+- `EmptyState` with `kind="error"`: what didn't load, the sentence "Nothing was changed." when it is true and the Try again button.
+- An error in one part doesn't take down the whole screen: the sidebar can fail on its own and offer Try again right there.
+- A degraded service, such as search without the meaning layer, is a warning `Callout` above the results: the screen stays useful, the results that exist stay visible and nothing is blocked.
+
+### Revision conflict
+
+Every write carries the revision the edit started from. If another person or an agent wrote first, nothing is overwritten.
+
+- **In the task panel:** a warning `Callout` at the top says who changed what and at what time, what you tried to save, and offers two ways out: Apply my change on top or Keep current version.
+- **On a list row or a board card:** an error toast says the task changed while you were editing or dragging, and offers Open. The card goes back to its place.
+
+### No permission
+
+- When the person or the agent can't do something, say so and say how to get it: `EmptyState` with `kind="forbidden"` for a whole area ("This list is read-only for agents").
+- For a single control, leave it disabled and explain why in a `Tooltip` or in the text next to it. Don't hide the control without an explanation.
+- An agent's work period that closes (30 minutes without writing) or is undone changes the period banner: Undo period goes away and Hide appears.
+
+## Toast, callout or inline message
+
+| Use | When | Example |
+| --- | --- | --- |
+| Toast | confirm an action that just happened or tell that an action just taken failed; goes away on its own | "Ref copied", "TASK-104 changed while you were editing" |
+| Callout | a situation of the page that stays true until it changes | search without meaning, conflict in the panel, expired session |
+| Inline message | a field with an invalid value, next to the field | "Use hours and minutes, like 2h or 45m." |
+
+- A toast never carries the only copy of important information: if the person has to decide, use a callout.
+- A toast can have an action (Open, Undo), always with the same verb as the action it resumes.
+- Don't stack toasts for the same thing; one per action.
+
+## Confirmation and undo
+
+- **Prefer undoing to confirming.** If the action can be reverted in one click, do it right away and offer Undo in the toast.
+- **Confirm what is destructive or hard to undo**, such as revoking an agent's connection, with `ConfirmDialog`: the direct question, the consequence and what stays as it is. The button repeats the verb ("Revoke connection"); the other one says how to stay ("Keep connection").
+- **Show a preview of bulk effects** before applying, as `UndoImportPreview` does: what will be archived, restored, preserved and what has a conflict.
+- **Restoring a doc version** replaces the current text: confirm with `ConfirmDialog` ("The current text will be replaced with this version. The version you have now stays in the history.") and, once applied, offer "Undo" in the "Version restored" toast, which restores the earlier version. Restoring a passage ("Restore this passage") asks for no confirmation: it is small and also stays in the history.
+- Destructive buttons use the `destructive` variant and sit on the right, after Cancel.
+
+## Keyboard, shortcuts and focus
+
+| Key | Where | Does |
+| --- | --- | --- |
+| `Ctrl` + `K` | any screen | opens and closes the command palette: task or doc by title or ref, list, create task, theme, search |
+| `↑` and `↓`, `Enter` | command palette | move through both lists (Tasks and Docs); `Enter` opens the task (panel) or the doc |
+| `?` | any screen, outside fields | shows the keyboard shortcuts (`ShortcutsDialog`) |
+| `/` | any screen, outside fields | focuses quick search |
+| `[` | any screen on desktop (from `lg`), outside fields and dialogs | collapses and expands the sidebar; focus stays where it was |
+| `Esc` | task panel | closes the panel (open menus, dialogs and fields close first) |
+| `Esc` | inline editing, quick create | cancels without saving |
+| `Enter` | title being edited, create fields | saves |
+| `Enter` | focused board card | opens the task |
+| `Space`, arrows, `Space` | focused board card | picks up, moves and drops; `Esc` cancels |
+| `Space`, arrows, `Space` | handle of a List row, with manual sorting | picks up, changes the position within the group and drops |
+| typing `10/30` | date field (`DatePicker`) | picks the date; `today`, `tomorrow` and `10/30/2026` also work; `Enter` confirms |
+| `I` | any screen, outside fields | opens and closes AI chat (same as the Brain button) |
+| `Enter` | chat field | sends the question; `Shift` + `Enter` breaks the line |
+| `Esc` | AI chat | closes the panel, with focus outside fields or with the field empty; open menus and popovers close first |
+| `C` | any screen, outside fields | opens quick capture: title, list, priority and due date; `Enter` creates |
+| `#` or `TASK-` | comment field | opens task suggestions; arrows choose, `Enter` or `Tab` insert the ref |
+| `Ctrl` + `Enter` | comment field | sends the comment (and saves a comment edit) |
+| `Space`, arrows, `Space` | handle of a checklist item, a field option or a column in Columns | picks up, changes the position and drops; `Esc` cancels |
+| `Shift` + click | checkbox of a List row | checks (or unchecks) all rows between the last one clicked and this one |
+| ⋯ menu or right click, "Move to…" | folder, list or doc in the sidebar | opens the destination dialog; the item goes to the end of the chosen place, and a destination that doesn't fit appears disabled with the reason |
+| ⋯ menu or right click, "Move up" and "Move down" | space, folder, list or doc in the sidebar | swaps places with the sibling of the same kind above or below; at the ends, the item doesn't appear |
+
+- Focus is always visible on the keyboard (ring of the `ring` token), and is never lost: when a menu or dialog closes, it goes back to whoever opened it.
+- Only dialogs and drawers trap focus. Panel and popovers don't.
+- Shortcuts appear in tooltips with `Kbd` (`Close Esc`) and in the search field (`/`).
+- Everything done with the mouse has a keyboard path, including dragging on the board, with announcements for screen readers in the interface language.
+
+## Search and palette
+
+- **A single list.** Tasks and docs appear together, in the relevance order the search returned, with no group header: the fusion already is the order. A doc has the doc icon in the status column, the `DOC-n` ref, the title as a link, the location and the excerpt with the terms highlighted. The palette, which is quick navigation, splits into Tasks and Docs.
+- **Why it is in the list.** A result found only by meaning has no highlighted term in the excerpt and would look wrong: it carries the "By meaning" badge, with the hint "Found by the meaning of the text, without the search words." Results found by words are explained by the highlighted excerpt and carry no badge. The palette shows no layer.
+- **Without the meaning layer.** A warning `Callout` ("Search by meaning is unavailable") says the results come from words only and that nothing was changed; word results stay normal and clickable. With no results, the empty state says "Only the words count right now. Search again in a moment." In the palette, a status line after the results. The notice is generic: it never says where meaning search comes from or which space a result is from.
+- **No configured model is not a problem.** Without the unavailable notice and without the badge, word-only search is the normal state and shows nothing.
+- **Type and status.** The "Type:" `Select` picks Tasks and docs, Tasks only or Docs only. A doc has no status: with a status group checked, a line under the bar says only tasks show up; with "Docs only", the empty state explains and offers Clear filters.
+- **A cursor that is no longer valid.** If "Load more" finds a search that changed midway (the meaning layer went down or came back), the list restarts on its own at the first page and a toast says "Search restarted". Nothing is duplicated.
+- **Keyboard.** `Tab` goes from result to result and `Enter` on a doc title follows the link; a task title opens the panel. No new key.
+
+## Tags, fields, checklists and reminders
+
+- **Choose and create in the same place.** The tag picker searches and, when the text doesn't exist, offers Create tag with a color choice; the tag goes straight into the task. Colors always through the categorical palette, by key.
+- **Edit in place.** A custom field value and a checklist item are edited by clicking the value or the text; `Enter` saves and `Esc` cancels. Text and number fields open a popover with Save; dropdown and date save on selection.
+- **Checklists** keep the progress (3/5) on the list row and the card. Deleting a checklist with items asks for confirmation; deleting an item doesn't: it goes away right away.
+- **Delete with a warning.** A tag and a field say how many tasks use them before being deleted. The field shows the lighter way out (unchecking the lists) before the final one.
+- **Recurrence.** The picker shows the next four dates and says what happens when the task is closed: the next one is born open, the closed one stays in the history. Choosing to count from when you close it changes the base of the calculation.
+- **Reminders** have four states, always with icon and word: Scheduled, Sent, Recovered (it went out late because the laptop was asleep; shows the original time) and Failed (with Try again). In Notifications, unread recovered reminders get a notice at the top.
+- **Native field name.** The custom field editor rejects names such as Estimate, Type or Priority: each concept has a single field.
+
+## Views, bulk, move and plans
+
+- **View with unsaved changes.** Changing filter, grouping, columns, sorting or card fields saves nothing to the view: a dot appears on the tab and a notice lists what changed, with Save, Discard and Save as new view. Discard goes back to what was saved; Save as new view leaves the original as it was. The view stores all of this as validated JSON; "See what the view stores" (tab menu) shows the text and the JSON.
+- **Drag rule explained.** Grouping by a field changes what dragging does, and the interface says so next to the filter bar and in the Group menu: by status, the card changes status; by assignee, the assignee; by tag, it swaps the source tag; by dropdown, the field value. Dropping on the "no value" column clears the field. With sorting by due date or priority, dragging changes only the grouping value.
+- **Bulk selection.** The row checkbox appears on hover and stays visible when something is selected; the one on each group header selects the whole group. The bottom bar says how many tasks are selected, has Clear selection and the menus Status (with Task type), Priority, Dates, Tags (Add and Remove), Custom fields, Move, Archive and More.
+- **A large batch asks for confirmation, a small batch offers Undo.** From 5 tasks up, the bar confirms first ("Change the status of 6 tasks to In progress?"); below that, it applies and the toast offers Undo. In both cases the toast says how many changed and which were left out because of a revision conflict.
+- **Move.** The dialog shows the task and the subtasks that go along, asks for the destination list and, when statuses differ, shows one row per source status with the destination status of the same group. Without a status of some group at the destination, the button stays disabled until the person picks one. The ref and the history carry over, and the toast offers Undo.
+- **Move in the sidebar.** Spaces, folders, lists and docs are dragged by the handle that appears when hovering the row. Each row has three zones: before, inside and after; a folder over another folder uses all three (a quarter, half, a quarter), a container of another kind only receives inside, and between items of the same kind the row splits into before and after. Dragging doesn't interleave kinds: dropping before a row of another type is refused. A collapsed space or folder opens after a moment with the item held over it. An invalid destination shows the reason in the indicator ("Goes past the limit of 4 levels", "Inside the folder you are moving") and dropping there does nothing. With the keyboard, the item menu has "Move to…" (a dialog with the destination in the tree and invalid ones disabled with the reason; the item goes to the end of the place), "Move up" and "Move down" (only when there is a sibling of the same kind on that side; a space only reorders). Drag announcements for screen readers come out in the interface language.
+- **AI policy when moving.** A move that takes content from a cloud space to a Local only one, or the other way around, asks for confirmation first ("Move to a Local only space?", "Move anyway"); in "Move to…" the notice is inside the dialog and the button changes its name. While the space policies haven't loaded, or if reading them failed, moving to another space is refused with the reason, it never goes through as if it crossed nothing; on failure, "Move to…" and the drop toast offer Try again. If the server says the policy changed since it was read, the screen asks for confirmation again.
+- **Undoing a move.** The toast says where the item went and offers Undo, which is a second move to the previous place (with the policy confirmation, if it crosses again). If Undo or the move fails, a toast says nothing was moved; they never fail silently.
+- **Make subtask and promote.** A subtask has no subtasks and the parent task has to be in the same list: the dialog disables what isn't valid and says why next to each task.
+- **Archive and restore.** Archiving takes the subtasks along, removes the task from lists and searches and offers Undo; in Archived, Restore brings everything back to the source list, also with Undo.
+- **Agent plan.** Moving tasks, archiving and bulk changes only happen after you approve a plan. The screen shows each operation with the field before (−, removed tone) and after (+, added tone), the counts and the validity. Approving applies all or nothing: if a task changed after the plan, the revision conflict appears, nothing is applied and the way out is to ask for a new plan. An expired plan can't be approved. Rejecting changes nothing. A plan can't be edited.
+
+## AI chat
+
+- **Always with the source.** Each claim taken from an item carries the `[1]` marker in the text; clicking opens the quoted passage, with the ref, the revision read and the button to open the item. Below the answer, the list of sources repeats the markers. A claim with no source among the items checked is flagged with a warning line, never silently deleted.
+- **Lookups visible, but quiet.** Before the text, one small line per Brain lookup (`Searched tasks and docs for "pgvector"`). With more than three, the list comes collapsed as "Checked 5 sources". A lookup failure appears on its own line.
+- **Answer in progress.** The header says "Responding…", the text arrives bit by bit and the Send button becomes Stop. The screen follows the end of the conversation, unless the person scrolls up: then the button to go to the last message appears.
+- **Stopping is not failing.** Stop keeps what already arrived and writes "You stopped the response."; the answer keeps copy, save and rate. A failed answer keeps the text that arrived (if any), writes "The answer is incomplete." with the warning icon and offers no copy, save, rating or next steps: the `Callout` above the field explains.
+- **Four failures, one action each.** Above the field, a `Callout` says what happened and what to do, without provider, model or space names. **Daily limit** (`limit`, warning): the cap and when it resets; the field locks while the chosen model is from the provider at the limit, and choosing another one unlocks the field and offers to resend the question. **No response received** (`retry`, error): the reason (the AI service, too many responses in progress, the response cut off, the connection or an error on our side), that nothing was changed and Try again. **AI needs setup** (`setup`, error): Open AI settings. **This context needs another model** (`policy`, warning): choose a model that runs on this machine or remove items from the context. A question refused before starting stays visible, and Try again resends it.
+- **Context.** The + menu adds tasks, lists, docs and files (also by dropping files on the field). Each item becomes a removable chip in the field and is recorded in the question sent. The context applies to the next question. The menu search runs on the server: "Searching…" under the field, with the previous list still visible; with no response, "Search didn't respond" and Try again. A file being uploaded is a chip with the progress ("Uploading… 40%") or the failure ("Failed: …"), and Send waits until nothing is uploading.
+- **Rating.** Good response saves right away. Bad response opens a short form with the reason (the cause for the golden set: not found, wrong item, missing context, reasoning, outdated information or other) and warns that the answer goes to golden set review. Tapping the selected button again removes the rating.
+- **History.** Search by title and start of the message, groups by day (Today, Yesterday, Last 7 days, Older), rename in place (`Enter` saves, `Esc` cancels) and delete with confirmation ("Delete conversation" / "Keep conversation"). While loading, five skeleton rows; on error, "Couldn't load history" with Try again.
+- **Saving the answer.** Save as task and Save as doc use the same verb in the dialog title, the button and the accessible name. The dialog asks for the title and the destination (a doc in a space, folder or list; a task in a list) and only saves with the destination chosen. A failure stays in the dialog, which stays open; success closes it and says "Doc created" or "Task created", with Open.
+
+## Golden set review queue
+
+Candidate decisions are saved one at a time: the card being saved is busy (both buttons and the fields), and the others stay free. A failure appears on the card itself, without a toast; "already decided" (another tab decided first) asks to refresh the queue. After saving, the candidate leaves Pending and the header count goes down. In chat, the toast for a negative rating leads to the queue through the View queue action.
+
+## Page help (HelpSheet)
+
+- **For non-technical people.** Pages that call for a new concept (agent connections, AI keys) have the "How it works" button in the header, which opens the `HelpSheet`: a panel on the right with a title, a one-sentence summary and the content. It is not a manual: it says what it is, who it is for, the steps and what to watch out for.
+- **Parts.** `HelpSection` (section with a subtitle), `HelpSteps` and `HelpStep` (numbered steps), `HelpList` and `HelpItem`, `HelpLink` (to another page of the app), `HelpCode` (a value inside the sentence) and `HelpCommand` (command block with Copy, which calls `onCopy` with the text).
+- **Keyboard and focus.** Esc and the X close it; focus goes back to the button. On phones the panel takes the screen width with a 16 px margin and no command scrolls horizontally (the line wraps).
+- **Empty state.** The page's empty state gets the "How does it work?" action, which opens the same panel (`useHelpOpen`).
+- **Text.** Follow Interface writing and check each sentence against the product: help doesn't promise what the app doesn't do. Site names have no clickable link.
+
+## Attachments
+
+- **Drop or choose.** The drop zone accepts several files at once and highlights its border while a file is over it; the Choose files button is the keyboard path. With attachments in the list, the zone becomes a low strip.
+- **Refusal before upload.** An empty file or one over 25 MB doesn't even start: the zone lists what was left out, with the name and the reason, and says "That file wasn't attached".
+- **Upload with progress.** The row shows the bar and the percentage. Canceling the upload is the x on the row itself, without confirmation, because nothing is lost.
+- **Failure.** The row says the reason, that the file wasn't attached and offers Try again. The other attachments stay as they are.
+- **Preview.** Ready images and PDFs open in a box with the file; other types show the icon and the size. The image thumbnail appears on the row itself.
+- **Remove.** Taking out a ready attachment asks for confirmation ("Remove attachment" / "Keep attachment"), because the file doesn't come back; the toast has the file name.
+
+## Dependencies
+
+- **Three types, from the point of view of the open task.** Blocked by (it waits), Blocks (others wait for it) and Related to (no order). Each group has its help sentence and its count.
+- **Linking through the picker.** The picker searches by title or ref, shows where each task is and disables what isn't valid (the task itself, a repeated link, the opposite direction), saying why on the row.
+- **Blocked is visible everywhere.** The List row, the Board card and the panel show the lock with the word "Blocked"; the panel says which refs it is waiting for. A closed task stops blocking: the lock opens in the link list and the indicator goes away.
+- **Closing a task that blocks others** asks for confirmation ("Close TASK-104?" / "Keep open"): the text says how many tasks get unblocked. It applies when changing the status in the panel, on the List row and when dropping the card on a closed column.
+
+## Advanced filter
+
+- **Two levels.** Quick filters (priority, type, tags, text) are in the Filter popover; the Advanced button opens the builder in a dialog and both apply together.
+- **AND and OR in each group.** "Match All (AND) / Any (OR) of the conditions", with groups inside groups up to three levels. Each condition picks field, operator and value, and the operator changes with the field type (selection, tags, text, number, estimate, date, yes or no).
+- **Readable summary.** The dialog ends with the filter as a sentence ("Priority is Urgent or High and (Assignee is empty or Tag includes backend)"), and a strip with the same sentence stays under the toolbar while the filter applies, with Edit and Remove.
+- **An incomplete condition doesn't filter.** Someone still building doesn't see the list empty out: only a condition with a value goes into the filter and the summary.
+- **Apply only at the end.** The builder edits a draft; Apply filter saves it to the view, Cancel discards and Remove advanced filter clears it.
+
+## AI inside the app
+
+- **Brain proposes, you decide.** Writing the description, suggesting subtasks and creating a filter from a sentence follow the same five states: ask, generating, preview, accept or discard, and error. Nothing is saved before accepting.
+- **Generating.** The suggestion card shows the Brain tile, the sentence "is writing the description…" and skeleton lines, with Stop to give up. The button that asked for the generation is disabled.
+- **Preview with the source.** The card shows the result as it would look (the rendered description, the subtasks with checkboxes, the filter as a sentence) and, below, "Based on the title and 3 subtasks": the source is never hidden. Accept uses the verb of the result ("Use description", "Create 3 subtasks", "Review in builder"); Regenerate asks for another version; Discard closes without changing anything.
+- **Replacing comes with a warning.** When the current description isn't empty, the button says "Rewrite with AI" and the preview warns "Replaces the current description."
+- **Chosen subtasks.** Each suggestion comes checked; uncheck the ones you don't want and only the checked ones are created, with a single toast ("3 subtasks created").
+- **A filter from a sentence opens in the builder.** Accept doesn't apply: it opens the Advanced dialog with the generated conditions and the notice `Brain built this filter from "…". Review the conditions before applying.`
+- **Error.** Says what didn't work, that nothing was changed and offers Try again or Discard; a sentence Brain doesn't understand says what to mention (priority, due date, assignee, type or tag).
+
+## Docs and presence
+
+- **Who is editing.** The avatars of whoever is editing now (you or an agent, the agent as a tile) sit under the title and on the doc row in lists, with "You and Claude Code (agent) are editing".
+- **Agent writing notice.** When an agent edits the doc, a notice above the text says who, since what time, and that what you write along the way is combined with its text: nothing is overwritten.
+- **Version history.** "Version history", in the doc menu or on the "edited N ago" in the header, opens a side panel without closing the editor: versions by day with who, how and how much changed; when you pick one, its text, "What changed" and "Compare with current". Restore shows "Restoring…" until the server applies it; a refusal says why ("The doc changed in this passage. Compare again.") and changes nothing. With the editor locked, history only shows. Restoring belongs to the person: the agent notice stays true, nothing is overwritten by the agent.
+- **A blank doc** is an invitation: ask an agent or import from Obsidian. While there is no block editor, the text is read-only.
+- **Origin preserved.** An imported doc shows the chip with the note name in the header and, in the metadata, the vault, the full path and when it was imported.
+- **Import with failures.** The screen shows the progress, separates the failures (with the reason and Try again) from the imported notes and lists unresolved links with the most similar doc, when there is one.
+
+## Dates
+
+- Typing follows the active language (`parseTypedDate`). In English the month comes first (`10/27/2026`, `10/27`, `1027`), the form the screen writes also works (`Oct 27, 2026`), and the words are `today`, `tomorrow` and `yesterday`. In pt-BR the day comes first (`27/10/2026`, `27/10`, `2710`). `2026-10-27` works in both. The help text and the field example come from the catalog, never hard-coded on the screen.
+- Every date without time uses `DatePicker`: typing in the language's format, the Today, Tomorrow, Next week (the following Monday) and No date shortcuts, and the calendar with the week starting on Sunday.
+- A required date uses `required`: the No date shortcut goes away.
+
+## Collapsible tree groups (My work)
+
+- The week blocks (Overdue, Week, Done) are collapsible `Section`s; inside them the Space › List › Status tree uses `CollapsibleGroup`, lighter than the section: each level is a button with `aria-expanded`, the space is an h3, the list is an h4 and the status is only the group label (not a heading).
+- The container decides what is collapsed: the screen gets the set of collapsed keys and returns the new set through a callback, without reading storage. Done starts collapsed and the rest, open.
+- "Collapse all" closes spaces, lists and statuses of every block and leaves the blocks as they are; "Expand all" opens all those levels. Neither one opens or closes a block.
+- The week shown goes in the URL (`?week=`); "This week" only appears outside the current week.
+
+## Pagination
+
+- The List loads one page at a time and shows how many have arrived ("8 of 12 loaded") with Load more. While loading, skeleton rows appear at the end; on error, a `Callout` says what is already on screen still holds and offers Try again.
+
+## Forms and validation
+
+- Every field has a label. In screens, use `FormField`: it ties label, help and error to the field by `id` and `aria-describedby`.
+- Validate on submit or when leaving the field, not on every keystroke. On error, keep what was typed.
+- The error message says what is wrong and how to fix it, in place of the help: `Couldn't read "one hour". Type it like 1h or 60m.`
+- `Enter` submits single-line forms; `Esc` cancels inline edits.
+- The submit button is disabled only when there is nothing to send (empty title); in other cases, let it be submitted and show the error.
+- Inline editing saves on its own on confirm; larger forms have explicit Save and Cancel.

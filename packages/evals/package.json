@@ -1,0 +1,18 @@
+{
+  "name": "@physalis/evals",
+  "version": "0.0.0",
+  "private": true,
+  "license": "Apache-2.0",
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --project tsconfig.json",
+    "lint": "eslint src --max-warnings 0",
+    "start": "node src/main.ts"
+  },
+  "dependencies": {
+    "@physalis/contracts": "workspace:*",
+    "@physalis/core": "workspace:*",
+    "@physalis/testing": "workspace:*",
+    "zod": "4.6.7"
+  }
+}

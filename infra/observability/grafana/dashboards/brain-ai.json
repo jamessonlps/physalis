@@ -1,0 +1,1132 @@
+{
+  "annotations": {},
+  "description": "Spend, calls, tokens, latency and failures of the AI calls by provider, model and feature (chat, actions, search, embedding), the chat outcomes, the tools and the degraded search.",
+  "editable": false,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 1,
+  "id": null,
+  "links": [
+    {
+      "asDropdown": true,
+      "icon": "",
+      "includeVars": true,
+      "keepTime": true,
+      "tags": [
+        "physalis"
+      ],
+      "targetBlank": false,
+      "title": "Physalis dashboards",
+      "tooltip": "",
+      "type": "dashboards"
+    },
+    {
+      "asDropdown": false,
+      "icon": "external link",
+      "includeVars": false,
+      "keepTime": false,
+      "tags": [],
+      "targetBlank": false,
+      "title": "Explore traces",
+      "tooltip": "",
+      "type": "link",
+      "url": "/explore?schemaVersion=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22tempo%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22tempo%22%2C%22uid%22%3A%22tempo%22%7D%2C%22queryType%22%3A%22traceql%22%2C%22query%22%3A%22%7Bresource.service.name%3D~%5C%22physalis-.*%5C%22%7D%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D"
+    },
+    {
+      "asDropdown": false,
+      "icon": "external link",
+      "includeVars": false,
+      "keepTime": false,
+      "tags": [],
+      "targetBlank": false,
+      "title": "Explore logs",
+      "tooltip": "",
+      "type": "link",
+      "url": "/explore?schemaVersion=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22query%22%3A%22%7Bservice_name%3D~%5C%22physalis-.*%5C%22%7D%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D"
+    }
+  ],
+  "panels": [
+    {
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 0
+      },
+      "id": 1,
+      "panels": [],
+      "title": "Spend",
+      "type": "row"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "description": "Today's spend of each provider divided by its daily limit. Yellow from 80% (the alert threshold); there is no monthly limit.",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "max": 1,
+          "min": 0,
+          "noValue": "No data",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 0.8
+              },
+              {
+                "color": "red",
+                "value": 1
+              }
+            ]
+          },
+          "unit": "percentunit"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 8,
+        "x": 0,
+        "y": 1
+      },
+      "hideTimeOverride": true,
+      "id": 2,
+      "options": {
+        "displayMode": "basic",
+        "legend": {
+          "calcs": [],
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": false
+        },
+        "maxVizHeight": 300,
+        "minVizHeight": 16,
+        "minVizWidth": 8,
+        "namePlacement": "left",
+        "orientation": "horizontal",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "values": false
+        },
+        "showUnfilled": true,
+        "sizing": "auto",
+        "valueMode": "color"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "((sum by (gen_ai_provider_name) (last_over_time(physalis_ai_cost_total{deployment_environment_name=~\"$environment\"}[$__range])) - (sum by (gen_ai_provider_name) (physalis_ai_cost_total{deployment_environment_name=~\"$environment\"} offset $__range and last_over_time(physalis_ai_cost_total{deployment_environment_name=~\"$environment\"}[$__range])) or sum by (gen_ai_provider_name) (last_over_time(physalis_ai_cost_total{deployment_environment_name=~\"$environment\"}[$__range])) * 0)) or max by (gen_ai_provider_name) (physalis_ai_budget_limit{deployment_environment_name=~\"$environment\", physalis_budget_period=\"day\"}) * 0) / max by (gen_ai_provider_name) (physalis_ai_budget_limit{deployment_environment_name=~\"$environment\", physalis_budget_period=\"day\"})",
+          "instant": true,
+          "legendFormat": "{{gen_ai_provider_name}}",
+          "range": false,
+          "refId": "A"
+        }
+      ],
+      "timeFrom": "now/d",
+      "title": "Spend today against the daily limit",
+      "transparent": false,
+      "type": "bargauge"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "description": "Sum of the AI spend in the chosen interval, in dollars.",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "fixedColor": "text",
+            "mode": "fixed"
+          },
+          "decimals": 2,
+          "noValue": "No data",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "blue",
+                "value": null
+              }
+            ]
+          },
+          "unit": "currencyUSD"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 4,
+        "x": 8,
+        "y": 1
+      },
+      "id": 3,
+      "options": {
+        "colorMode": "none",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "percentChangeColorMode": "standard",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "values": false
+        },
+        "showPercentChange": false,
+        "textMode": "value",
+        "wideLayout": true
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "(sum by () (last_over_time(physalis_ai_cost_total{deployment_environment_name=~\"$environment\"}[$__range])) - (sum by () (physalis_ai_cost_total{deployment_environment_name=~\"$environment\"} offset $__range and last_over_time(physalis_ai_cost_total{deployment_environment_name=~\"$environment\"}[$__range])) or sum by () (last_over_time(physalis_ai_cost_total{deployment_environment_name=~\"$environment\"}[$__range])) * 0)) / 1000000 or vector(0)",
+          "instant": true,
+          "legendFormat": "spend",
+          "range": false,
+          "refId": "A"
+        }
+      ],
+      "title": "Spend in the interval",
+      "transparent": false,
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "description": "Dollars spent in each interval, by provider and model.",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "bars",
+            "fillOpacity": 80,
+            "lineWidth": 2,
+            "spanNulls": false,
+            "stacking": {
+              "mode": "normal"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "noValue": "No spend",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "blue",
+                "value": null
+              }
+            ]
+          },
+          "unit": "currencyUSD"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 12,
+        "x": 12,
+        "y": 1
+      },
+      "id": 4,
+      "interval": "1m",
+      "options": {
+        "legend": {
+          "calcs": [
+            "sum"
+          ],
+          "displayMode": "table",
+          "placement": "right",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "(sum by (gen_ai_provider_name, gen_ai_request_model) (last_over_time(physalis_ai_cost_total{deployment_environment_name=~\"$environment\"}[$__interval])) - (sum by (gen_ai_provider_name, gen_ai_request_model) (physalis_ai_cost_total{deployment_environment_name=~\"$environment\"} offset $__interval and last_over_time(physalis_ai_cost_total{deployment_environment_name=~\"$environment\"}[$__interval])) or sum by (gen_ai_provider_name, gen_ai_request_model) (last_over_time(physalis_ai_cost_total{deployment_environment_name=~\"$environment\"}[$__interval])) * 0)) / 1000000",
+          "legendFormat": "{{gen_ai_provider_name}} · {{gen_ai_request_model}}",
+          "refId": "A"
+        }
+      ],
+      "title": "Spend by provider and model",
+      "transparent": false,
+      "type": "timeseries"
+    },
+    {
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 8
+      },
+      "id": 5,
+      "panels": [],
+      "title": "Calls and tokens",
+      "type": "row"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "description": "AI calls in each interval, by feature (chat, actions, search, embedding) and provider.",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "bars",
+            "fillOpacity": 80,
+            "lineWidth": 2,
+            "spanNulls": false,
+            "stacking": {
+              "mode": "normal"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "noValue": "No AI calls",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "blue",
+                "value": null
+              }
+            ]
+          },
+          "unit": "none"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 0,
+        "y": 9
+      },
+      "id": 6,
+      "interval": "1m",
+      "options": {
+        "legend": {
+          "calcs": [],
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "(sum by (physalis_feature, gen_ai_provider_name) (last_over_time(gen_ai_client_operation_duration_seconds_count{deployment_environment_name=~\"$environment\"}[$__interval])) - (sum by (physalis_feature, gen_ai_provider_name) (gen_ai_client_operation_duration_seconds_count{deployment_environment_name=~\"$environment\"} offset $__interval and last_over_time(gen_ai_client_operation_duration_seconds_count{deployment_environment_name=~\"$environment\"}[$__interval])) or sum by (physalis_feature, gen_ai_provider_name) (last_over_time(gen_ai_client_operation_duration_seconds_count{deployment_environment_name=~\"$environment\"}[$__interval])) * 0))",
+          "legendFormat": "{{physalis_feature}} · {{gen_ai_provider_name}}",
+          "refId": "A"
+        }
+      ],
+      "title": "Calls by feature",
+      "transparent": false,
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "description": "Tokens in each interval, by type (input, output) and feature. Embedding only has input.",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "bars",
+            "fillOpacity": 80,
+            "lineWidth": 2,
+            "spanNulls": false,
+            "stacking": {
+              "mode": "normal"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "noValue": "No tokens",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "blue",
+                "value": null
+              }
+            ]
+          },
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 8,
+        "y": 9
+      },
+      "id": 7,
+      "interval": "1m",
+      "options": {
+        "legend": {
+          "calcs": [],
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "(sum by (gen_ai_token_type, physalis_feature) (last_over_time(gen_ai_client_token_usage_sum{deployment_environment_name=~\"$environment\"}[$__interval])) - (sum by (gen_ai_token_type, physalis_feature) (gen_ai_client_token_usage_sum{deployment_environment_name=~\"$environment\"} offset $__interval and last_over_time(gen_ai_client_token_usage_sum{deployment_environment_name=~\"$environment\"}[$__interval])) or sum by (gen_ai_token_type, physalis_feature) (last_over_time(gen_ai_client_token_usage_sum{deployment_environment_name=~\"$environment\"}[$__interval])) * 0))",
+          "legendFormat": "{{gen_ai_token_type}} · {{physalis_feature}}",
+          "refId": "A"
+        }
+      ],
+      "title": "Input and output tokens",
+      "transparent": false,
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "description": "Calls, tokens and spend of each model in the chosen interval.",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "custom": {
+            "align": "auto",
+            "inspect": false
+          },
+          "noValue": "No AI calls",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "unit": "none"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Calls"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "none"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Tokens"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "short"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Spend"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "currencyUSD"
+              },
+              {
+                "id": "decimals",
+                "value": 4
+              }
+            ]
+          }
+        ]
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 16,
+        "y": 9
+      },
+      "id": 8,
+      "options": {
+        "cellHeight": "sm",
+        "footer": {
+          "countRows": false,
+          "reducer": [],
+          "show": false
+        },
+        "frameIndex": 0,
+        "showHeader": true,
+        "showTypeIcons": false,
+        "sortBy": [
+          {
+            "desc": true,
+            "displayName": "Spend"
+          }
+        ]
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "(sum by (gen_ai_provider_name, gen_ai_request_model) (last_over_time(gen_ai_client_operation_duration_seconds_count{deployment_environment_name=~\"$environment\"}[$__range])) - (sum by (gen_ai_provider_name, gen_ai_request_model) (gen_ai_client_operation_duration_seconds_count{deployment_environment_name=~\"$environment\"} offset $__range and last_over_time(gen_ai_client_operation_duration_seconds_count{deployment_environment_name=~\"$environment\"}[$__range])) or sum by (gen_ai_provider_name, gen_ai_request_model) (last_over_time(gen_ai_client_operation_duration_seconds_count{deployment_environment_name=~\"$environment\"}[$__range])) * 0))",
+          "format": "table",
+          "instant": true,
+          "legendFormat": "__auto",
+          "range": false,
+          "refId": "A"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "(sum by (gen_ai_provider_name, gen_ai_request_model) (last_over_time(gen_ai_client_token_usage_sum{deployment_environment_name=~\"$environment\"}[$__range])) - (sum by (gen_ai_provider_name, gen_ai_request_model) (gen_ai_client_token_usage_sum{deployment_environment_name=~\"$environment\"} offset $__range and last_over_time(gen_ai_client_token_usage_sum{deployment_environment_name=~\"$environment\"}[$__range])) or sum by (gen_ai_provider_name, gen_ai_request_model) (last_over_time(gen_ai_client_token_usage_sum{deployment_environment_name=~\"$environment\"}[$__range])) * 0))",
+          "format": "table",
+          "instant": true,
+          "legendFormat": "__auto",
+          "range": false,
+          "refId": "B"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "(sum by (gen_ai_provider_name, gen_ai_request_model) (last_over_time(physalis_ai_cost_total{deployment_environment_name=~\"$environment\"}[$__range])) - (sum by (gen_ai_provider_name, gen_ai_request_model) (physalis_ai_cost_total{deployment_environment_name=~\"$environment\"} offset $__range and last_over_time(physalis_ai_cost_total{deployment_environment_name=~\"$environment\"}[$__range])) or sum by (gen_ai_provider_name, gen_ai_request_model) (last_over_time(physalis_ai_cost_total{deployment_environment_name=~\"$environment\"}[$__range])) * 0)) / 1000000",
+          "format": "table",
+          "instant": true,
+          "legendFormat": "__auto",
+          "range": false,
+          "refId": "C"
+        }
+      ],
+      "title": "By model in the interval",
+      "transformations": [
+        {
+          "id": "merge",
+          "options": {}
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true
+            },
+            "indexByName": {
+              "Value #A": 2,
+              "Value #B": 3,
+              "Value #C": 4,
+              "gen_ai_provider_name": 0,
+              "gen_ai_request_model": 1
+            },
+            "renameByName": {
+              "Value #A": "Calls",
+              "Value #B": "Tokens",
+              "Value #C": "Spend",
+              "gen_ai_provider_name": "Provider",
+              "gen_ai_request_model": "Model"
+            }
+          }
+        }
+      ],
+      "transparent": false,
+      "type": "table"
+    },
+    {
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 17
+      },
+      "id": 9,
+      "panels": [],
+      "title": "Latency and failures",
+      "type": "row"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "description": "Duration of the model call (without the budget reservation or settlement), by operation.",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "fillOpacity": 10,
+            "lineWidth": 2,
+            "spanNulls": false,
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "noValue": "No AI calls",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "blue",
+                "value": null
+              }
+            ]
+          },
+          "unit": "s"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 18
+      },
+      "id": 10,
+      "options": {
+        "legend": {
+          "calcs": [],
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "exemplar": true,
+          "expr": "histogram_quantile(0.5, sum by (le, gen_ai_operation_name) (rate(gen_ai_client_operation_duration_seconds_bucket{deployment_environment_name=~\"$environment\"}[$__rate_interval])))",
+          "legendFormat": "p50 · {{gen_ai_operation_name}}",
+          "refId": "A"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "exemplar": true,
+          "expr": "histogram_quantile(0.95, sum by (le, gen_ai_operation_name) (rate(gen_ai_client_operation_duration_seconds_bucket{deployment_environment_name=~\"$environment\"}[$__rate_interval])))",
+          "legendFormat": "p95 · {{gen_ai_operation_name}}",
+          "refId": "B"
+        }
+      ],
+      "title": "Latency p50 and p95",
+      "transparent": false,
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "description": "AI calls that failed in each interval, by error type (timeout, provider, budget...).",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "bars",
+            "fillOpacity": 80,
+            "lineWidth": 2,
+            "spanNulls": false,
+            "stacking": {
+              "mode": "normal"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "noValue": "No failures",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "blue",
+                "value": null
+              }
+            ]
+          },
+          "unit": "none"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 18
+      },
+      "id": 11,
+      "interval": "1m",
+      "options": {
+        "legend": {
+          "calcs": [],
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "(sum by (error_type, gen_ai_provider_name) (last_over_time(gen_ai_client_operation_duration_seconds_count{deployment_environment_name=~\"$environment\", error_type!=\"\"}[$__interval])) - (sum by (error_type, gen_ai_provider_name) (gen_ai_client_operation_duration_seconds_count{deployment_environment_name=~\"$environment\", error_type!=\"\"} offset $__interval and last_over_time(gen_ai_client_operation_duration_seconds_count{deployment_environment_name=~\"$environment\", error_type!=\"\"}[$__interval])) or sum by (error_type, gen_ai_provider_name) (last_over_time(gen_ai_client_operation_duration_seconds_count{deployment_environment_name=~\"$environment\", error_type!=\"\"}[$__interval])) * 0))",
+          "legendFormat": "{{error_type}} · {{gen_ai_provider_name}}",
+          "refId": "A"
+        }
+      ],
+      "title": "Failures by type",
+      "transparent": false,
+      "type": "timeseries"
+    },
+    {
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 26
+      },
+      "id": 12,
+      "panels": [],
+      "title": "Chat and search",
+      "type": "row"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "description": "Chat answers in each interval: completed, stopped by the person, failed or refused (daily limit or Local only), in the cloud or local.",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "bars",
+            "fillOpacity": 80,
+            "lineWidth": 2,
+            "spanNulls": false,
+            "stacking": {
+              "mode": "normal"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "noValue": "No chat answers",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "blue",
+                "value": null
+              }
+            ]
+          },
+          "unit": "none"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 0,
+        "y": 27
+      },
+      "id": 13,
+      "interval": "1m",
+      "options": {
+        "legend": {
+          "calcs": [],
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "(sum by (physalis_outcome, physalis_provider_kind) (last_over_time(physalis_chat_answers_total{deployment_environment_name=~\"$environment\"}[$__interval])) - (sum by (physalis_outcome, physalis_provider_kind) (physalis_chat_answers_total{deployment_environment_name=~\"$environment\"} offset $__interval and last_over_time(physalis_chat_answers_total{deployment_environment_name=~\"$environment\"}[$__interval])) or sum by (physalis_outcome, physalis_provider_kind) (last_over_time(physalis_chat_answers_total{deployment_environment_name=~\"$environment\"}[$__interval])) * 0))",
+          "legendFormat": "{{physalis_outcome}} · {{physalis_provider_kind}}",
+          "refId": "A"
+        }
+      ],
+      "title": "Chat outcomes",
+      "transparent": false,
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "description": "Chat tool calls in each interval, by tool and outcome.",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "bars",
+            "fillOpacity": 80,
+            "lineWidth": 2,
+            "spanNulls": false,
+            "stacking": {
+              "mode": "normal"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "noValue": "No tool used",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "blue",
+                "value": null
+              }
+            ]
+          },
+          "unit": "none"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 8,
+        "y": 27
+      },
+      "id": 14,
+      "interval": "1m",
+      "options": {
+        "legend": {
+          "calcs": [],
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "(sum by (physalis_tool, physalis_outcome) (last_over_time(physalis_chat_tool_calls_total{deployment_environment_name=~\"$environment\"}[$__interval])) - (sum by (physalis_tool, physalis_outcome) (physalis_chat_tool_calls_total{deployment_environment_name=~\"$environment\"} offset $__interval and last_over_time(physalis_chat_tool_calls_total{deployment_environment_name=~\"$environment\"}[$__interval])) or sum by (physalis_tool, physalis_outcome) (last_over_time(physalis_chat_tool_calls_total{deployment_environment_name=~\"$environment\"}[$__interval])) * 0))",
+          "legendFormat": "{{physalis_tool}} · {{physalis_outcome}}",
+          "refId": "A"
+        }
+      ],
+      "title": "Chat tools",
+      "transparent": false,
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "description": "Average of chat tool calls per chat answer in the interval.",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "fixedColor": "text",
+            "mode": "fixed"
+          },
+          "decimals": 1,
+          "noValue": "No chat answers",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "blue",
+                "value": null
+              }
+            ]
+          },
+          "unit": "none"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 16,
+        "y": 27
+      },
+      "id": 15,
+      "options": {
+        "colorMode": "none",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "percentChangeColorMode": "standard",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "values": false
+        },
+        "showPercentChange": false,
+        "textMode": "value",
+        "wideLayout": true
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum((sum by () (last_over_time(physalis_chat_tool_calls_total{deployment_environment_name=~\"$environment\"}[$__range])) - (sum by () (physalis_chat_tool_calls_total{deployment_environment_name=~\"$environment\"} offset $__range and last_over_time(physalis_chat_tool_calls_total{deployment_environment_name=~\"$environment\"}[$__range])) or sum by () (last_over_time(physalis_chat_tool_calls_total{deployment_environment_name=~\"$environment\"}[$__range])) * 0))) / sum((sum by () (last_over_time(physalis_chat_answers_total{deployment_environment_name=~\"$environment\"}[$__range])) - (sum by () (physalis_chat_answers_total{deployment_environment_name=~\"$environment\"} offset $__range and last_over_time(physalis_chat_answers_total{deployment_environment_name=~\"$environment\"}[$__range])) or sum by () (last_over_time(physalis_chat_answers_total{deployment_environment_name=~\"$environment\"}[$__range])) * 0)))",
+          "instant": true,
+          "legendFormat": "per answer",
+          "range": false,
+          "refId": "A"
+        }
+      ],
+      "title": "Tools per answer",
+      "transparent": false,
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "description": "Share of the hybrid searches in which the semantic layer failed or went past its deadline (only the keyword search answered).",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "fixedColor": "text",
+            "mode": "fixed"
+          },
+          "decimals": 1,
+          "noValue": "No searches",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "blue",
+                "value": null
+              }
+            ]
+          },
+          "unit": "percentunit"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 20,
+        "y": 27
+      },
+      "id": 16,
+      "links": [
+        {
+          "asDropdown": false,
+          "icon": "",
+          "includeVars": false,
+          "keepTime": false,
+          "placement": "inControlsMenu",
+          "tags": [],
+          "targetBlank": false,
+          "title": "API and HTTP",
+          "tooltip": "",
+          "type": "link",
+          "url": "/d/physalis-api-http?${__url_time_range}&${environment:queryparam}"
+        }
+      ],
+      "options": {
+        "colorMode": "none",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "percentChangeColorMode": "standard",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "values": false
+        },
+        "showPercentChange": false,
+        "textMode": "value",
+        "wideLayout": true
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "(sum((sum by () (last_over_time(physalis_search_requests_total{deployment_environment_name=~\"$environment\", physalis_search_degraded=\"true\"}[$__range])) - (sum by () (physalis_search_requests_total{deployment_environment_name=~\"$environment\", physalis_search_degraded=\"true\"} offset $__range and last_over_time(physalis_search_requests_total{deployment_environment_name=~\"$environment\", physalis_search_degraded=\"true\"}[$__range])) or sum by () (last_over_time(physalis_search_requests_total{deployment_environment_name=~\"$environment\", physalis_search_degraded=\"true\"}[$__range])) * 0))) or vector(0)) / sum((sum by () (last_over_time(physalis_search_requests_total{deployment_environment_name=~\"$environment\"}[$__range])) - (sum by () (physalis_search_requests_total{deployment_environment_name=~\"$environment\"} offset $__range and last_over_time(physalis_search_requests_total{deployment_environment_name=~\"$environment\"}[$__range])) or sum by () (last_over_time(physalis_search_requests_total{deployment_environment_name=~\"$environment\"}[$__range])) * 0)))",
+          "instant": true,
+          "legendFormat": "degraded",
+          "range": false,
+          "refId": "A"
+        }
+      ],
+      "title": "Degraded search",
+      "transparent": false,
+      "type": "stat"
+    }
+  ],
+  "refresh": "1m",
+  "schemaVersion": 42,
+  "tags": [
+    "physalis"
+  ],
+  "templating": {
+    "list": [
+      {
+        "allValue": ".*",
+        "allowCustomValue": true,
+        "auto": false,
+        "auto_count": 30,
+        "auto_min": "10s",
+        "current": {
+          "text": "All",
+          "value": "$__all"
+        },
+        "datasource": {
+          "type": "prometheus",
+          "uid": "prometheus"
+        },
+        "description": "dev or production: the deployment.environment.name of the services.",
+        "includeAll": true,
+        "label": "Environment",
+        "multi": false,
+        "name": "environment",
+        "query": "label_values(process_memory_usage_bytes, deployment_environment_name)",
+        "refresh": 2,
+        "skipUrlSync": false,
+        "sort": 1,
+        "type": "query"
+      }
+    ]
+  },
+  "time": {
+    "from": "now-6h",
+    "to": "now"
+  },
+  "timepicker": {
+    "hidden": false,
+    "refresh_intervals": [
+      "30s",
+      "1m",
+      "5m",
+      "15m",
+      "1h"
+    ]
+  },
+  "timezone": "browser",
+  "title": "Brain and AI",
+  "uid": "physalis-brain-ai"
+}

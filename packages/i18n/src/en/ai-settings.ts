@@ -1,0 +1,171 @@
+import type { MessageTools } from '../tools.ts';
+
+const traceNote = (traceId: string | null) => (traceId === null ? '' : ` Trace ID: ${traceId}`);
+
+export default (t: MessageTools) => ({
+  description: "AI providers, today's spending, which spaces stay on this computer, and what Brain can do in the chat.",
+  loadingStatus: 'Loading the AI settings',
+  failedTitle: "The AI settings didn't load",
+  failedDescription: 'Nothing was changed. Try again; if this keeps happening, check that the API is running.',
+  fakeTitle: 'The server is using test providers',
+  fakeDescription: "The server gives fixed answers, not a real model's. To use the real providers, remove <code>AI_PROVIDER=fake</code> from the server environment and restart.",
+  secretsTitle: 'The secrets key is missing',
+  secretsDescription:
+    "To store keys here, generate the secrets key with <code>pnpm run prod:keys</code> and restart with <code>pnpm run prod:update</code>. Until then, keys can't be added; removing the ones that already exist is still possible.",
+
+  providersTitle: 'Providers and limits',
+  providersHintEditable: "Each provider's key and today's spending",
+  providersHintEnvironment: 'Set in the server environment',
+  noProviderTitle: 'No provider is set up',
+  noProviderEditable: "Add a provider's key, or the Ollama address, on its card. Without one, no AI feature works.",
+  noProviderEnvironment: "Put a provider's key, or the Ollama address, in the server environment and restart the API. Without one, no AI feature works.",
+  providersList: 'AI providers',
+  limitsEditable: "Spending limits only change in the server environment; here they're read-only.",
+  limitsReadOnly: "Limits and keys only change in the server environment; here they're read-only.",
+
+  modelsTitle: 'AI actions model',
+  modelsHint: 'What Brain uses to answer',
+  modelsIntro:
+    "The AI actions (writing a description, suggesting subtasks, and filtering by phrase) and the model the chat uses when a conversation starts follow this choice. In the chat, you can change the model in each conversation.",
+  cloudLabel: 'Cloud',
+  localLabel: 'Local',
+  modelsNote: 'Cloud sends the content to the provider. Local runs on this computer, without sending anything out: it is what Local only spaces can use.',
+  saveModels: 'Save models',
+
+  privacyTitle: 'Privacy by space',
+  privacyHint: 'What can leave this computer',
+  privacyIntro: 'A local-only space only talks to local providers, such as Ollama.',
+  noSpaces: 'There are no spaces yet. Create a space to choose its privacy.',
+  spacesList: 'Space privacy',
+  allowCloudSpace: (p: { name: string }) => `Allow cloud in space ${p.name}?`,
+  allowCloudThisSpace: 'Allow cloud in this space?',
+  allowCloudText:
+    "This space's content can go to cloud providers and show up for external agents over MCP again. What was already sent isn't undone.",
+  allow: 'Allow',
+  keepLocalOnly: 'Keep local only',
+  localOnlyRow: 'Local only <muted>· <space/></muted>',
+  localOnlyOn: "This space's content doesn't go to cloud providers or show up for external agents over MCP.",
+  localOnlyOff: "Allowed: this space's content can go to any available provider and show up for external agents.",
+  saving: 'Saving…',
+
+  brainTitle: 'What Brain can do',
+  brainHint: 'Changes Brain makes in the chat',
+  brainIntro: 'Everything Brain does shows up as a card in the conversation, with Undo. Turn off what you would rather do yourself.',
+  brainList: 'What Brain can do',
+  abilityEditTasks: 'Edit tasks',
+  abilityEditTasksHelp:
+    'Change the title, status, dates, priority, and assignee of a task you ask for, and link a doc to it or unlink one.',
+  abilityAttachFiles: 'Attach files to tasks',
+  abilityAttachFilesHelp: "Link a file that's already in Physalis to a task.",
+  abilityEditDocs: 'Edit docs',
+  abilityEditDocsHelp: 'Replace parts of a doc or rewrite it entirely.',
+  abilityArchiveDocs: 'Archive and delete docs',
+  abilityArchiveDocsHelp: 'Archive, move to Trash, and restore docs. Only you can delete permanently.',
+  abilityStructure: 'Create and move folders, lists, and docs',
+  abilityStructureHelp:
+    'Create folders and lists, move folders, lists, and docs, and reorder spaces. Never touches spaces that stay local only.',
+
+  availableNow: 'Available',
+  budgetLabel: (p: { name: string }) => `Today's spending: ${p.name}`,
+  chatGroup: 'Chat',
+  searchGroup: 'Search by meaning',
+  inFlight: (p: { count: number; max: string }) =>
+    t.plural(p.count, {
+      zero: `0 calls in progress, up to ${p.max} at a time`,
+      one: `1 call in progress, up to ${p.max} at a time`,
+      other: `${t.number(p.count)} calls in progress, up to ${p.max} at a time`,
+    }),
+  limitReached: "Today's limit was reached. Calls to this provider resume at midnight.",
+  noKey: 'No key',
+  noAddress: 'No address',
+  keyUnreadable: "The saved key can't be read",
+  keyUnreadableHint: 'Add the key again or remove the saved one.',
+  addressUnreadable: "The saved address can't be read",
+  addressUnreadableHint: 'Add the address again or remove the saved one.',
+  keyFromEnvironment: 'Key from the server environment',
+  addressFromEnvironment: 'Address from the server environment',
+  keySaved: 'Key added',
+  keySavedOn: (p: { date: string }) => `Key added on ${p.date}`,
+  addressSaved: 'Address added',
+  addressSavedOn: (p: { date: string }) => `Address added on ${p.date}`,
+  addKey: 'Add key',
+  addAddress: 'Add address',
+  replaceKey: 'Replace key',
+  replaceAddress: 'Replace address',
+  removeKey: 'Remove key',
+  removeAddress: 'Remove address',
+  keepKey: 'Keep key',
+  keepAddress: 'Keep address',
+  removeKeyTitle: (p: { name: string }) => `Remove the key for ${p.name}?`,
+  removeAddressTitle: (p: { name: string }) => `Remove the address for ${p.name}?`,
+  removeKeyText: (p: { name: string }) =>
+    `The saved key for ${p.name} is deleted. If the server environment has a key for this provider, the app goes back to using it; if not, ${p.name} is unavailable until you add another one.`,
+  removeAddressText: (p: { name: string }) =>
+    `The saved address for ${p.name} is deleted. If the server environment has an address, the app goes back to using it; if not, ${p.name} is unavailable until you add another one.`,
+  keyFieldLabel: (p: { name: string }) => `${p.name} key`,
+  addressFieldLabel: 'Ollama address',
+  keyFieldHelp: "Paste the key the provider gave you. It's stored encrypted and isn't shown again.",
+  addressFieldHelp:
+    'Example: http://host.docker.internal:11434. Ollama runs on your computer, outside the app: use an address the app can reach.',
+  placeholderOllama: 'http://host.docker.internal:11434',
+
+  modelSourceNone: "No model set: without one, this AI actions option doesn't work.",
+  modelSourceDefault: (p: { name: string }) => `Default: ${p.name}`,
+  modelSourceWorkspace: (p: { name: string }) => `In use: ${p.name}, chosen by you.`,
+  modelSourceEnvironment: (p: { name: string }) => `In use: ${p.name}, the server default.`,
+  defaultModelLabel: 'Server default',
+  choiceUnavailable: (p: { label: string; reason: string }) => `${p.label} · ${p.reason}`,
+  unavailableNow: 'Unavailable now',
+  unavailableMissingKey: "This provider's key is missing",
+  unavailableMissingUrl: 'The Ollama address is missing',
+  unavailableUnreadableKey: "The saved key for this provider can't be read",
+  unavailableUnknown: "This provider isn't available on the server",
+  budgetSummary: (p: { spent: string; limit: string; calls: string }) => `${p.spent} of ${p.limit} today · ${p.calls} · resets at midnight`,
+  callsCount: (p: { count: number }) =>
+    t.plural(p.count, {
+      zero: '0 calls',
+      one: '1 call',
+      other: `${t.number(p.count)} calls`,
+    }),
+  usdAmount: (p: { amount: string }) => `$${p.amount}`,
+
+  helpTitle: 'How it works: AI',
+  helpSummary: "Physalis talks to an AI provider for the chat and the AI actions. You add the provider's key here.",
+  helpGetKeyTitle: 'How to get a key',
+  helpClaude: '<label>Claude:</label> sign in at console.anthropic.com and create the key under API Keys.',
+  helpOpenAI: '<label>OpenAI:</label> sign in at platform.openai.com and create the key under API keys.',
+  helpGemini: '<label>Gemini:</label> open Google AI Studio and use Get API key.',
+  helpOllama: '<label>Ollama:</label> install Ollama on your computer and leave it running. Here you enter its address, not a key.',
+  helpStepsTitle: 'Step by step',
+  helpStep1: "Get the key from the provider's website.",
+  helpStep2: "On the provider's card, click Add key, paste the key, and click Save.",
+  helpStep3: "Choose the model under AI actions model. If you don't choose one, the server default applies.",
+  helpCostTitle: 'What it costs',
+  helpCostText:
+    "The provider charges by use. Physalis caps spending with a daily limit for each provider, shown on its card. Ollama runs on your computer and doesn't charge per use.",
+  helpStoredTitle: 'Where the key is kept',
+  helpStoredText:
+    'The key is stored encrypted in the Physalis database and is never shown again. To change it, add another one. To delete it, use Remove key.',
+  helpLocalTitle: 'What Local only means',
+  helpLocalText:
+    'It is a choice for each space: its content does not go to cloud providers or show up for external agents over MCP. Only a local provider, such as Ollama, talks to it. Turn it on under Privacy by space, further down this page.',
+  helpBrainTitle: 'What Brain can do',
+  helpBrainText1:
+    'In the chat, Brain can edit tasks, attach files to tasks, edit docs, archive docs and move them to Trash, and create and move folders, lists, and docs. Each change shows up as a card in the conversation, with Undo. It never deletes anything for good, never creates or moves anything in Local only spaces, and with a cloud provider, it cannot even see what is in them.',
+  helpBrainText2:
+    'Under What Brain can do, further down this page, you can turn off each group. When it is off, Brain says in the conversation that it is turned off here and changes nothing; what it already did can still be undone.',
+
+  failSecretsUnavailable: 'The secrets key is missing on the server, so nothing was saved. Generate it with pnpm run prod:keys and restart the app.',
+  failInvalidKey: "The key doesn't look valid. It can't contain spaces and can be up to 512 characters long.",
+  failInvalidUrl: 'The address must start with http:// or https://.',
+  failModelUnavailable: "The chosen model isn't available. Refresh the page and choose again.",
+  failWorkspaceNotFound: "The workspace wasn't found. Nothing was changed. Refresh the page and try again.",
+  failSaveKey: (p: { traceId: string | null }) => `Couldn't save the key. Nothing was changed. Try again.${traceNote(p.traceId)}`,
+  failRemoveKey: (p: { traceId: string | null }) => `Couldn't remove the key. Nothing was changed. Try again.${traceNote(p.traceId)}`,
+  failModels: (p: { traceId: string | null }) => `Couldn't save the model. Nothing was changed. Try again.${traceNote(p.traceId)}`,
+  failBrainAbility: (p: { traceId: string | null }) =>
+    `Couldn't save what Brain can do. Nothing was changed. Try again.${traceNote(p.traceId)}`,
+  failSpaceNotFound: "The space wasn't found. Nothing was changed. Refresh the page and try again.",
+  failSpaceSave: (p: { traceId: string | null }) =>
+    `Couldn't save the space's privacy. Nothing was changed. Try again.${traceNote(p.traceId)}`,
+});

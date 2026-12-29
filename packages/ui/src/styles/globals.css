@@ -1,0 +1,50 @@
+@import 'tailwindcss';
+@import 'tw-animate-css';
+@import '@fontsource-variable/atkinson-hyperlegible-next';
+@import '@fontsource-variable/atkinson-hyperlegible-mono';
+@import './tokens.css';
+@import './prose.css';
+
+@source '../';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@utility duration-* {
+  --tw-duration: --value(--duration-*);
+  transition-duration: --value(--duration-*);
+}
+
+@utility z-* {
+  z-index: --value(--z-*);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  html {
+    @apply bg-background text-foreground font-sans antialiased;
+    font-feature-settings: 'kern', 'calt';
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    @apply bg-background text-base text-foreground;
+  }
+
+  ::selection {
+    @apply bg-selection;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation-duration: 1ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 1ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}

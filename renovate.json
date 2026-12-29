@@ -1,0 +1,21 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:recommended", "helpers:pinGitHubActionDigests"],
+  "timezone": "America/Sao_Paulo",
+  "schedule": ["before 6am on monday"],
+  "enabledManagers": ["npm", "github-actions"],
+  "rangeStrategy": "pin",
+  "minimumReleaseAge": "14 days",
+  "internalChecksFilter": "strict",
+  "prConcurrentLimit": 3,
+  "labels": ["dependencies"],
+  "packageRules": [
+    { "description": "Minor and patch updates in a single PR", "matchUpdateTypes": ["minor", "patch", "digest", "pin"], "groupName": "weekly updates" },
+    { "description": "Major updates only with approval on the dashboard", "matchUpdateTypes": ["major"], "dependencyDashboardApproval": true },
+    { "description": "Node stays on line 24 (.nvmrc and engines)", "matchPackageNames": ["node", "@types/node"], "allowedVersions": "<25" },
+    { "description": "Packages that move together", "matchPackageNames": ["@opentelemetry/**"], "groupName": "opentelemetry" },
+    { "description": "Packages that move together", "matchPackageNames": ["drizzle-orm", "drizzle-kit"], "groupName": "drizzle" },
+    { "description": "Packages that move together", "matchPackageNames": ["vitest", "@vitest/coverage-v8"], "groupName": "vitest" },
+    { "description": "Packages that move together", "matchPackageNames": ["storybook", "@storybook/**"], "groupName": "storybook" }
+  ]
+}

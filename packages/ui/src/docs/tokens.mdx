@@ -1,0 +1,124 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta title="Guide/Tokens" />
+
+# Tokens
+
+Tokens are the named visual decisions: colors, type, spacing, radii, shadows, motion and layers. They live in `packages/ui/src/styles/tokens.css`, the only file in the project with literal values. The Storybook `Foundations` page shows each token with its value in both themes and the contrast of the text pairs.
+
+## How they work
+
+1. `tokens.css` declares the variables in `:root` (light theme) and in `.dark` (dark theme), always with a literal `oklch()`.
+2. The `@theme inline` block ties each variable to a Tailwind class: `--primary` becomes `bg-primary`, `text-primary`, `border-primary`.
+3. Components use only those classes. The lint (`physalis/tokens-only`) rejects arbitrary values (`w-[13px]`), colors from the default palette (`bg-blue-500`) and numeric layers (`z-50`).
+4. Tailwind's default palette was removed: only the colors in `tokens.css` exist.
+
+Every text and background pair has a minimum contrast of 4.5:1 in both themes. The table is on the Foundations page; don't add a pair below that.
+
+## Colors: when to use each one
+
+| Group | Tokens | When |
+| --- | --- | --- |
+| Surfaces | `background`, `card`, `popover`, `muted`, `sidebar` | page paper, cards and panel, floating menus, recessed areas, sidebar |
+| Text | `foreground`, `muted-foreground` and the `*-foreground` of each surface | main text; secondary text (meta, hints, column headers) |
+| Lines | `border`, `input` | dividers and outlines; field outlines |
+| Action | `primary`, `secondary`, `accent`, `ring` | the main action and selection; secondary buttons; hover and active item; focus ring |
+| Feedback | `success`, `warning`, `destructive` | it worked; attention; errors and destructive actions |
+| Status | `status-not-started`, `status-active`, `status-closed` | only the status icon and tone, by the three groups |
+| Priority | `priority-urgent`, `priority-high`, `priority-normal`, `priority-none` | only the bars icon and the overdue date |
+| Actor | `actor-human`, `actor-agent` | avatar and label of a person or an agent |
+| Highlighter | `highlight` | term found by search |
+| Veil | `overlay` | behind dialogs and drawers |
+| Selection | `selection` | background of selected text |
+
+Never use a meaning color as decoration: `destructive` is not "a nice red", it is "this deletes or failed".
+
+## Categorical palette
+
+Tags and dropdown field options have a color chosen by the person. That color is **stored as a palette key, never as hex**: the theme decides the shade in light and dark, and contrast is guaranteed.
+
+The keys are `gray`, `brown`, `orange`, `yellow`, `green`, `teal`, `blue`, `purple`, `pink` and `red`, exported by `@physalis/ui` as `CATEGORY_COLORS`, with the display names, in the active language, in `CATEGORY_COLOR_LABEL` and the `isCategoryColor` check to validate what comes from the backend.
+
+Each key has three tokens:
+
+- `--category-<key>`: solid color, for dots and borders (`CategoryDot`).
+- `--category-<key>-subtle`: tag background.
+- `--category-<key>-foreground`: text on the background, with contrast of 4.5:1 or more.
+
+Use `CategoryBadge` for the value, `TagChip` for a task tag (it is a `CategoryBadge` with the remove x), `CategoryDot` for the option list and `CategoryColorPicker` to choose the color. Tags, field options, reminder states and favorites use only these and the feedback tokens (`success`, `warning`, `destructive`). Don't assemble the classes by hand: the components already write each class in full, as Tailwind requires.
+
+## Difference
+
+For mutation plans and undo, what goes in and what goes out:
+
+- `diff-added`, `diff-added-subtle`, `diff-added-foreground`
+- `diff-removed`, `diff-removed-subtle`, `diff-removed-foreground`
+
+The solid one marks the border or the sign (+ and −); the subtle and foreground pair is the changed passage, with 4.5:1 contrast. `PlanReview` uses both pairs for the before (removed) and after (added) of each field of an agent plan, always with the sign written besides the color.
+
+## Blocked and AI: no new token
+
+The blocked task indicator (`BlockedMark`) uses the `warning` tone with the text in `foreground` and the lock, so color is never the only clue. The app's AI uses the agent color (`actor-agent`) on the Brain tile and on the suggestion card outline, as the rest of the interface does with agents; errors use `destructive`. Presence and the agent editing notice also use `actor-agent`.
+
+## Code
+
+For code blocks in chat and docs (`CodeBlock` and the `prose` class): `code-background`, `code-foreground` and the highlights `code-keyword`, `code-string`, `code-number`, `code-comment` and `code-function`, all with 4.5:1 contrast on `code-background`. Prose (`prose`) already uses the code background and text on `code` and `pre`.
+
+## Long text (prose)
+
+The `prose` class, defined in `styles/prose.css`, sets the rhythm of long text: task descriptions, docs and chat answers. Line height `--leading-prose` (1.65), blocks separated by half a line, headings that open more space above than below, lists, quotes, tables and code. `MarkdownText` already applies it; don't style element by element. In docs, `MarkdownText variant="doc"` uses `prose-doc`, the same prose one step larger: body at 16 px, line height 1.7, headings that go up in scale (the text's h1 becomes an h2, because the doc title is the page h1) and more spaced paragraphs.
+
+## Layers
+
+Every overlay uses the named scale, never a number:
+
+| Class | Value | For |
+| --- | --- | --- |
+| `z-base` | 0 | normal content |
+| `z-sticky` | 10 | headers stuck to the top while scrolling |
+| `z-panel` | 20 | task panel over the main area, on narrow screens |
+| `z-overlay` | 30 | veil behind dialogs and drawers |
+| `z-modal` | 40 | dialogs and drawers |
+| `z-dropdown` | 50 | menus, popovers and selection lists |
+| `z-toast` | 60 | toasts |
+| `z-tooltip` | 70 | tooltips and the "Skip to content" shortcut |
+
+Menus sit above dialogs because they also open inside them.
+
+## Typography
+
+- `font-sans`: Atkinson Hyperlegible Next, across the whole interface.
+- `font-mono`: Atkinson Hyperlegible Mono, in refs (`RefChip`), shortcuts (`Kbd`) and code.
+- Scale: `text-2xs` (11 px) to `text-4xl` (36 px), with the body at `text-base` (14 px) and page titles at `text-3xl` (24 px; `text-2xl` on phones).
+- Weights: 400 for text, 600 for labels and values, 700 for headings, 800 only for the brand.
+- Fonts come from the `@fontsource-variable` package, bundled with the app. No CDN.
+
+### The slashed zero
+
+Both families draw the zero with a slash (0). **It stays that way.** The slash is what separates 0 from O in refs and numbers, which is why the font was chosen (TASK-1O1 and TASK-101 don't get mixed up). The bundled version (`@fontsource-variable` 5.3.0) has no unslashed zero alternative: only the `zero` and `zero.tf` glyphs, both slashed. Changing it would require another font and losing the legibility that justified the choice.
+
+## Spacing, radius, shadow and motion
+
+- **Spacing:** a 4 px unit (`p-1` = 4 px, `gap-3` = 12 px) and named layout sizes: `h-row` (list row, 36 px), `w-sidebar` (sidebar), `max-w-panel` (task panel), `w-chat` and `max-w-chat` (AI chat panel, 27 rem, narrower than the task one because a conversation reads in a column), `w-board-column` (board column), `max-w-doc` (reading column of a doc, 44 rem, about 70 characters per line), `--spacing-content` (usable content width, 66 rem), `max-w-page-reading` and `max-w-page-content` (the reading and content widths of `Page`, with margins) and `w-rail` (the collapsed sidebar, 3.5 rem). The width system is in Principles.
+- **Radius:** grows with the surface. `rounded-xs` on refs and chips, `rounded-md` on fields and buttons, `rounded-lg` on cards and menus, `rounded-xl` on dialogs.
+- **Shadow:** `shadow-xs` on fields and outline buttons, `shadow-sm` on card hover, `shadow-md` on menus, `shadow-lg` on dialogs, the floating panel and a dragged card. Always in the ink tone.
+- **Motion:** `duration-instant`, `duration-fast`, `duration-base` and `duration-slow`, with `ease-standard`, `ease-enter` and `ease-exit`.
+
+## Third-party logos
+
+The Continue with Google button uses the "G" in a single color (`fill-current`). Google's colored logo calls for fixed colors that aren't tokens; if it becomes mandatory, it comes in as a brand token (`--brand-google-*`) in a design task.
+
+## How to ask for a new token
+
+Use the existing tokens whenever possible. A new token is only born in a design task (run by Claude), when no token fits. Whoever is connecting screens doesn't create tokens: they record the gap in the report.
+
+```text
+MISSING_COMPONENT: color for the "blocked" state of tasks, in TaskRow and BoardCard
+```
+
+In a design task, a new token:
+
+1. Goes into `:root` and `.dark`, with a literal `oklch()`, and into `@theme` to become a class.
+2. Has 4.5:1 contrast when it is text on a background, in both themes.
+3. Appears on the Foundations page and in this guide, with when to use it.
+4. Goes through visual regression, with each difference reviewed.

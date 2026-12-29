@@ -1,0 +1,26 @@
+{
+  "name": "@physalis/ops",
+  "version": "0.0.0",
+  "private": true,
+  "license": "Apache-2.0",
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --project tsconfig.json",
+    "lint": "eslint src --max-warnings 0",
+    "scheduler": "node --env-file-if-exists=../../.env src/scheduler/main.ts",
+    "backup-now": "node --env-file-if-exists=../../.env src/backup-now/main.ts",
+    "migrate": "node --env-file-if-exists=../../.env src/migrate/main.ts",
+    "status": "node --env-file-if-exists=../../.env src/status/main.ts",
+    "restore-drill": "node --env-file-if-exists=../../.env src/restore-drill/main.ts",
+    "recover": "node --env-file-if-exists=../../.env src/recover/main.ts",
+    "rotate-key": "node --env-file-if-exists=../../.env src/rotate-key/main.ts",
+    "generate-key": "node src/generate-key/main.ts"
+  },
+  "dependencies": {
+    "@physalis/backup": "workspace:*",
+    "@physalis/contracts": "workspace:*",
+    "@physalis/core": "workspace:*",
+    "@physalis/telemetry": "workspace:*",
+    "zod": "4.6.7"
+  }
+}

@@ -1,0 +1,32 @@
+import type { Messages } from '../messages.ts';
+import type { MessageTools } from '../tools.ts';
+
+export default (t: MessageTools): Messages['myWork'] => ({
+  title: 'Meu trabalho',
+  nothingThisWeek: 'Nada para esta semana.',
+  overdueCount: (p) => t.plural(p.count, { zero: '0 atrasadas', one: '1 atrasada', other: `${t.number(p.count)} atrasadas` }),
+  weekCount: (p) => `${String(p.count)} para a semana`,
+  doneCount: (p) => t.plural(p.count, { zero: '0 concluídas', one: '1 concluída', other: `${t.number(p.count)} concluídas` }),
+  summary: (p) => `${p.parts}, em todas as listas.`,
+  weekAndGroups: 'Semana e grupos',
+  previousWeek: 'Semana anterior',
+  nextWeek: 'Próxima semana',
+  thisWeek: 'Esta semana',
+  expandAll: 'Expandir tudo',
+  collapseAll: 'Recolher tudo',
+  loading: 'Carregando suas tarefas',
+  loadFailed: 'Suas tarefas não carregaram',
+  nothingDueTitle: 'Nada atrasado nem para esta semana',
+  nothingDueDescription: 'Quando uma tarefa vencer nesta semana ou passar do prazo, ela aparece aqui.',
+  overdue: 'Atrasadas',
+  overdueHint: 'Vencimento antes da semana, ainda abertas',
+  overdueEmpty: 'Nada atrasado.',
+  week: 'Semana',
+  weekHint: 'Vencem de domingo a sábado, pela entrega mais próxima',
+  done: 'Concluídas',
+  doneHint: 'Concluídas com vencimento na semana',
+  doneEmpty: 'Nenhuma tarefa concluída nesta semana.',
+  showing: (p) => `Mostrando ${t.number(p.shown)} de ${t.number(p.total)} tarefas, pela entrega mais próxima.`,
+  noSpace: 'Sem espaço',
+  unavailableList: 'Lista indisponível',
+});

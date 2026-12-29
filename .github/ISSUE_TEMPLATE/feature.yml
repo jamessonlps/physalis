@@ -1,0 +1,60 @@
+name: Feature request
+description: Propose a new feature or enhancement for Physalis.
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please check the existing issues first. For a large change, agree on the approach here before writing code.
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or use case
+      description: What problem does this solve, or what workflow is currently awkward or missing?
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+      description: Describe how you would like this to work.
+    validations:
+      required: true
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Primary area
+      options:
+        - Tasks & Lists
+        - Collaborative Docs
+        - Search / Brain
+        - AI Chat & Actions
+        - MCP & Agent Connections
+        - Attachments & Files
+        - Backup & Ops
+        - UI / Design System (`packages/ui`)
+        - Developer Experience / Documentation
+        - Other
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: Any workarounds or alternative designs you thought about.
+
+  - type: checkboxes
+    id: considerations
+    attributes:
+      label: Design considerations
+      options:
+        - label: Affects the database schema or requires a migration
+        - label: Affects MCP tools, connection permissions, or approved plans
+        - label: Affects AI provider calls, budgets, or local-only spaces
+        - label: Adds or changes interface text (English and Brazilian Portuguese)
+        - label: I am interested in helping implement this

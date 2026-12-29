@@ -1,0 +1,40 @@
+{
+  "name": "@physalis/plate-proof",
+  "version": "0.0.0",
+  "private": true,
+  "license": "Apache-2.0",
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --project tsconfig.json",
+    "lint": "eslint src --max-warnings 0",
+    "prove": "node src/prove.ts",
+    "dev": "node src/dev.ts",
+    "append": "node src/append.ts"
+  },
+  "dependencies": {
+    "@hocuspocus/provider": "3.4.4",
+    "@hocuspocus/server": "3.4.4",
+    "@platejs/basic-nodes": "53.0.0",
+    "@platejs/list-classic": "53.0.0",
+    "@platejs/markdown": "53.3.18",
+    "@platejs/mention": "53.0.0",
+    "@platejs/yjs": "53.2.0",
+    "@slate-yjs/core": "1.0.2",
+    "platejs": "53.3.18",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "slate": "0.146.0",
+    "y-protocols": "1.0.7",
+    "y-webrtc": "10.3.0",
+    "yjs": "13.6.33"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.64.1",
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
+    "@types/is-hotkey": "0.1.10",
+    "@types/ws": "8.18.2",
+    "symbol-observable": "4.0.0",
+    "vite": "8.3.5"
+  }
+}

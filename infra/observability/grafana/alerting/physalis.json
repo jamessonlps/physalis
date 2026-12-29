@@ -1,0 +1,517 @@
+{
+  "apiVersion": 1,
+  "groups": [
+    {
+      "folder": "Physalis",
+      "interval": "1m",
+      "name": "Physalis",
+      "orgId": 1,
+      "rules": [
+        {
+          "annotations": {
+            "__dashboardUid__": "physalis-backup",
+            "__panelId__": "2",
+            "description": "Run pnpm run prod:status and pnpm run prod:backup; see the ops logs on the Logs dashboard. No data means there has been no backup yet or the scheduler is not sending metrics.",
+            "summary": "The last successful backup finished more than 26 hours ago."
+          },
+          "condition": "B",
+          "data": [
+            {
+              "datasourceUid": "prometheus",
+              "model": {
+                "datasource": {
+                  "type": "prometheus",
+                  "uid": "prometheus"
+                },
+                "expr": "time() - max by (deployment_environment_name) (physalis_backup_last_success_seconds)",
+                "instant": true,
+                "legendFormat": "__auto",
+                "range": false,
+                "refId": "A"
+              },
+              "refId": "A",
+              "relativeTimeRange": {
+                "from": 600,
+                "to": 0
+              }
+            },
+            {
+              "datasourceUid": "__expr__",
+              "model": {
+                "conditions": [
+                  {
+                    "evaluator": {
+                      "params": [
+                        93600
+                      ],
+                      "type": "gt"
+                    }
+                  }
+                ],
+                "datasource": {
+                  "type": "__expr__",
+                  "uid": "__expr__"
+                },
+                "expression": "A",
+                "refId": "B",
+                "type": "threshold"
+              },
+              "refId": "B"
+            }
+          ],
+          "execErrState": "Error",
+          "for": "5m",
+          "isPaused": false,
+          "labels": {
+            "origin": "physalis",
+            "severity": "high"
+          },
+          "noDataState": "NoData",
+          "title": "Backup late",
+          "uid": "physalis-backup-late"
+        },
+        {
+          "annotations": {
+            "__dashboardUid__": "physalis-backup",
+            "__panelId__": "4",
+            "description": "See the error in pnpm run prod:status and in the ops logs (Logs dashboard, ops service); fix the destination or the key and run pnpm run prod:backup.",
+            "summary": "At least one backup failed in the last 24 hours."
+          },
+          "condition": "B",
+          "data": [
+            {
+              "datasourceUid": "prometheus",
+              "model": {
+                "datasource": {
+                  "type": "prometheus",
+                  "uid": "prometheus"
+                },
+                "expr": "(sum by (deployment_environment_name, physalis_trigger) (last_over_time(physalis_backup_runs_total{physalis_outcome=\"failed\"}[24h])) - (sum by (deployment_environment_name, physalis_trigger) (physalis_backup_runs_total{physalis_outcome=\"failed\"} offset 24h and last_over_time(physalis_backup_runs_total{physalis_outcome=\"failed\"}[24h])) or sum by (deployment_environment_name, physalis_trigger) (last_over_time(physalis_backup_runs_total{physalis_outcome=\"failed\"}[24h])) * 0))",
+                "instant": true,
+                "legendFormat": "__auto",
+                "range": false,
+                "refId": "A"
+              },
+              "refId": "A",
+              "relativeTimeRange": {
+                "from": 600,
+                "to": 0
+              }
+            },
+            {
+              "datasourceUid": "__expr__",
+              "model": {
+                "conditions": [
+                  {
+                    "evaluator": {
+                      "params": [
+                        0
+                      ],
+                      "type": "gt"
+                    }
+                  }
+                ],
+                "datasource": {
+                  "type": "__expr__",
+                  "uid": "__expr__"
+                },
+                "expression": "A",
+                "refId": "B",
+                "type": "threshold"
+              },
+              "refId": "B"
+            }
+          ],
+          "execErrState": "Error",
+          "for": "0s",
+          "isPaused": false,
+          "labels": {
+            "origin": "physalis",
+            "severity": "high"
+          },
+          "noDataState": "OK",
+          "title": "Backup failed",
+          "uid": "physalis-backup-failed"
+        },
+        {
+          "annotations": {
+            "__dashboardUid__": "physalis-api-http",
+            "__panelId__": "3",
+            "description": "Open the API and HTTP dashboard: the \"Routes with the most errors\" table shows the route, and \"Latest API errors\" leads to the trace of the request.",
+            "summary": "More than 2% of the API requests ended in 5xx for 10 minutes (with at least 20 requests in 5 minutes)."
+          },
+          "condition": "B",
+          "data": [
+            {
+              "datasourceUid": "prometheus",
+              "model": {
+                "datasource": {
+                  "type": "prometheus",
+                  "uid": "prometheus"
+                },
+                "expr": "((sum by (deployment_environment_name) (increase(http_server_request_duration_seconds_count{service_name=\"physalis-api\", http_route!~\"/health/.*|/events\", http_response_status_code=~\"5..\"}[5m]))) or sum by (deployment_environment_name) (increase(http_server_request_duration_seconds_count{service_name=\"physalis-api\", http_route!~\"/health/.*|/events\"}[5m])) * 0) / sum by (deployment_environment_name) (increase(http_server_request_duration_seconds_count{service_name=\"physalis-api\", http_route!~\"/health/.*|/events\"}[5m])) and sum by (deployment_environment_name) (increase(http_server_request_duration_seconds_count{service_name=\"physalis-api\", http_route!~\"/health/.*|/events\"}[5m])) >= 20",
+                "instant": true,
+                "legendFormat": "__auto",
+                "range": false,
+                "refId": "A"
+              },
+              "refId": "A",
+              "relativeTimeRange": {
+                "from": 600,
+                "to": 0
+              }
+            },
+            {
+              "datasourceUid": "__expr__",
+              "model": {
+                "conditions": [
+                  {
+                    "evaluator": {
+                      "params": [
+                        0.02
+                      ],
+                      "type": "gt"
+                    }
+                  }
+                ],
+                "datasource": {
+                  "type": "__expr__",
+                  "uid": "__expr__"
+                },
+                "expression": "A",
+                "refId": "B",
+                "type": "threshold"
+              },
+              "refId": "B"
+            }
+          ],
+          "execErrState": "Error",
+          "for": "10m",
+          "isPaused": false,
+          "labels": {
+            "origin": "physalis",
+            "severity": "high"
+          },
+          "noDataState": "OK",
+          "title": "5xx errors",
+          "uid": "physalis-5xx-errors"
+        },
+        {
+          "annotations": {
+            "__dashboardUid__": "physalis-worker-queues",
+            "__panelId__": "3",
+            "description": "The Worker and queues dashboard shows which queue, and the worker logs show the error of the job. What to do next is in docs/en/observability.md, the dead letter section.",
+            "summary": "A queue has jobs in the dead letter."
+          },
+          "condition": "B",
+          "data": [
+            {
+              "datasourceUid": "prometheus",
+              "model": {
+                "datasource": {
+                  "type": "prometheus",
+                  "uid": "prometheus"
+                },
+                "expr": "sum by (deployment_environment_name, physalis_queue) (max by (deployment_environment_name, physalis_queue, physalis_queue_state) (physalis_queue_depth{physalis_queue_state=\"dead\"}))",
+                "instant": true,
+                "legendFormat": "__auto",
+                "range": false,
+                "refId": "A"
+              },
+              "refId": "A",
+              "relativeTimeRange": {
+                "from": 600,
+                "to": 0
+              }
+            },
+            {
+              "datasourceUid": "__expr__",
+              "model": {
+                "conditions": [
+                  {
+                    "evaluator": {
+                      "params": [
+                        0
+                      ],
+                      "type": "gt"
+                    }
+                  }
+                ],
+                "datasource": {
+                  "type": "__expr__",
+                  "uid": "__expr__"
+                },
+                "expression": "A",
+                "refId": "B",
+                "type": "threshold"
+              },
+              "refId": "B"
+            }
+          ],
+          "execErrState": "Error",
+          "for": "1m",
+          "isPaused": false,
+          "labels": {
+            "origin": "physalis",
+            "severity": "medium"
+          },
+          "noDataState": "OK",
+          "title": "Dead letter",
+          "uid": "physalis-dead-letter"
+        },
+        {
+          "annotations": {
+            "__dashboardUid__": "physalis-overview",
+            "__panelId__": "2",
+            "description": "Run pnpm run prod:status (or docker compose ps) and see the service logs (pnpm run prod:logs -- <service>). A one-off ops command that finished also leaves ops silent when the scheduler is not running.",
+            "summary": "A service that sent metrics in the last 24 hours has been silent for 5 minutes."
+          },
+          "condition": "B",
+          "data": [
+            {
+              "datasourceUid": "prometheus",
+              "model": {
+                "datasource": {
+                  "type": "prometheus",
+                  "uid": "prometheus"
+                },
+                "expr": "group by (deployment_environment_name, service_name) (present_over_time(process_memory_usage_bytes[24h])) unless group by (deployment_environment_name, service_name) (process_memory_usage_bytes)",
+                "instant": true,
+                "legendFormat": "__auto",
+                "range": false,
+                "refId": "A"
+              },
+              "refId": "A",
+              "relativeTimeRange": {
+                "from": 600,
+                "to": 0
+              }
+            },
+            {
+              "datasourceUid": "__expr__",
+              "model": {
+                "conditions": [
+                  {
+                    "evaluator": {
+                      "params": [
+                        0
+                      ],
+                      "type": "gt"
+                    }
+                  }
+                ],
+                "datasource": {
+                  "type": "__expr__",
+                  "uid": "__expr__"
+                },
+                "expression": "A",
+                "refId": "B",
+                "type": "threshold"
+              },
+              "refId": "B"
+            }
+          ],
+          "execErrState": "Error",
+          "for": "0s",
+          "isPaused": false,
+          "labels": {
+            "origin": "physalis",
+            "severity": "high"
+          },
+          "noDataState": "OK",
+          "title": "Service gone",
+          "uid": "physalis-service-gone"
+        },
+        {
+          "annotations": {
+            "__dashboardUid__": "physalis-brain-ai",
+            "__panelId__": "2",
+            "description": "The Brain and AI dashboard shows which feature and model spend. When the limit is reached, new calls to that provider are refused until the day rolls over; to change the limit, use AI_LIMIT_<PROVIDER>_USD or AI_DAILY_LIMIT_USD.",
+            "summary": "A provider's AI spend over the last 24 hours passed 80% of its daily limit."
+          },
+          "condition": "B",
+          "data": [
+            {
+              "datasourceUid": "prometheus",
+              "model": {
+                "datasource": {
+                  "type": "prometheus",
+                  "uid": "prometheus"
+                },
+                "expr": "(sum by (deployment_environment_name, gen_ai_provider_name) (last_over_time(physalis_ai_cost_total[24h])) - (sum by (deployment_environment_name, gen_ai_provider_name) (physalis_ai_cost_total offset 24h and last_over_time(physalis_ai_cost_total[24h])) or sum by (deployment_environment_name, gen_ai_provider_name) (last_over_time(physalis_ai_cost_total[24h])) * 0)) / max by (deployment_environment_name, gen_ai_provider_name) (physalis_ai_budget_limit{physalis_budget_period=\"day\"})",
+                "instant": true,
+                "legendFormat": "__auto",
+                "range": false,
+                "refId": "A"
+              },
+              "refId": "A",
+              "relativeTimeRange": {
+                "from": 600,
+                "to": 0
+              }
+            },
+            {
+              "datasourceUid": "__expr__",
+              "model": {
+                "conditions": [
+                  {
+                    "evaluator": {
+                      "params": [
+                        0.8
+                      ],
+                      "type": "gt"
+                    }
+                  }
+                ],
+                "datasource": {
+                  "type": "__expr__",
+                  "uid": "__expr__"
+                },
+                "expression": "A",
+                "refId": "B",
+                "type": "threshold"
+              },
+              "refId": "B"
+            }
+          ],
+          "execErrState": "Error",
+          "for": "0s",
+          "isPaused": false,
+          "labels": {
+            "origin": "physalis",
+            "severity": "medium"
+          },
+          "noDataState": "OK",
+          "title": "AI spend",
+          "uid": "physalis-ai-spend"
+        },
+        {
+          "annotations": {
+            "__dashboardUid__": "physalis-runtime",
+            "__panelId__": "5",
+            "description": "Check on the Node runtime dashboard whether the heap keeps growing without going back down (a leak) or it was just load. Restarting the API relieves it; the cause is investigated with pnpm run measure:memory in dev.",
+            "summary": "The API resident memory passed 175 MiB (the idle ceiling) for 15 minutes."
+          },
+          "condition": "B",
+          "data": [
+            {
+              "datasourceUid": "prometheus",
+              "model": {
+                "datasource": {
+                  "type": "prometheus",
+                  "uid": "prometheus"
+                },
+                "expr": "max by (deployment_environment_name) (process_memory_usage_bytes{service_name=\"physalis-api\"})",
+                "instant": true,
+                "legendFormat": "__auto",
+                "range": false,
+                "refId": "A"
+              },
+              "refId": "A",
+              "relativeTimeRange": {
+                "from": 600,
+                "to": 0
+              }
+            },
+            {
+              "datasourceUid": "__expr__",
+              "model": {
+                "conditions": [
+                  {
+                    "evaluator": {
+                      "params": [
+                        183500800
+                      ],
+                      "type": "gt"
+                    }
+                  }
+                ],
+                "datasource": {
+                  "type": "__expr__",
+                  "uid": "__expr__"
+                },
+                "expression": "A",
+                "refId": "B",
+                "type": "threshold"
+              },
+              "refId": "B"
+            }
+          ],
+          "execErrState": "Error",
+          "for": "15m",
+          "isPaused": false,
+          "labels": {
+            "origin": "physalis",
+            "severity": "medium"
+          },
+          "noDataState": "OK",
+          "title": "API memory",
+          "uid": "physalis-api-memory"
+        },
+        {
+          "annotations": {
+            "__dashboardUid__": "physalis-runtime",
+            "__panelId__": "10",
+            "description": "The process is stuck in synchronous work. The Node runtime dashboard shows which service, and Core operations shows the slowest operations at the same time.",
+            "summary": "The p99 event loop delay of a service passed 500 ms for 5 minutes."
+          },
+          "condition": "B",
+          "data": [
+            {
+              "datasourceUid": "prometheus",
+              "model": {
+                "datasource": {
+                  "type": "prometheus",
+                  "uid": "prometheus"
+                },
+                "expr": "max by (deployment_environment_name, service_name) (nodejs_eventloop_delay_p99_seconds)",
+                "instant": true,
+                "legendFormat": "__auto",
+                "range": false,
+                "refId": "A"
+              },
+              "refId": "A",
+              "relativeTimeRange": {
+                "from": 600,
+                "to": 0
+              }
+            },
+            {
+              "datasourceUid": "__expr__",
+              "model": {
+                "conditions": [
+                  {
+                    "evaluator": {
+                      "params": [
+                        0.5
+                      ],
+                      "type": "gt"
+                    }
+                  }
+                ],
+                "datasource": {
+                  "type": "__expr__",
+                  "uid": "__expr__"
+                },
+                "expression": "A",
+                "refId": "B",
+                "type": "threshold"
+              },
+              "refId": "B"
+            }
+          ],
+          "execErrState": "Error",
+          "for": "5m",
+          "isPaused": false,
+          "labels": {
+            "origin": "physalis",
+            "severity": "high"
+          },
+          "noDataState": "OK",
+          "title": "Event loop",
+          "uid": "physalis-event-loop"
+        }
+      ]
+    }
+  ]
+}

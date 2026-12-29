@@ -1,0 +1,15 @@
+{
+  "name": "@physalis/i18n",
+  "version": "0.0.0",
+  "private": true,
+  "license": "Apache-2.0",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./testing": "./src/testing.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --project tsconfig.json",
+    "lint": "eslint src lint vitest.setup.ts --max-warnings 0"
+  }
+}

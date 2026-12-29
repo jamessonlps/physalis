@@ -1,0 +1,47 @@
+{
+  "name": "@physalis/api",
+  "version": "0.0.0",
+  "private": true,
+  "license": "Apache-2.0",
+  "type": "module",
+  "exports": {
+    ".": "./src/app.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --project tsconfig.json",
+    "lint": "eslint src scripts test-kit prove --max-warnings 0",
+    "dev": "node --env-file-if-exists=../../.env --max-semi-space-size=8 --memory-saver-mode --watch --import ./scripts/register-instrumentation.ts src/main.ts",
+    "start": "node --env-file-if-exists=../../.env --max-semi-space-size=8 --memory-saver-mode --import ./scripts/register-instrumentation.ts src/main.ts",
+    "openapi:generate": "node scripts/openapi-generate.ts",
+    "openapi:check": "node scripts/openapi-check.ts",
+    "user:set-password": "node --env-file-if-exists=../../.env scripts/set-password.ts",
+    "user:create-account": "node --env-file-if-exists=../../.env src/create-account/main.ts",
+    "prove:trace": "node prove/prove-trace.ts",
+    "bench:boots": "node prove/benchmark/boots.ts",
+    "bench:load": "node prove/benchmark/load.ts",
+    "bench:containers": "node prove/benchmark/containers.ts",
+    "measure:memory": "node prove/measure-memory.ts"
+  },
+  "dependencies": {
+    "@hono/node-server": "2.1.6",
+    "@hono/zod-openapi": "1.6.3",
+    "@physalis/ai": "workspace:*",
+    "@physalis/backup": "workspace:*",
+    "@physalis/contracts": "workspace:*",
+    "@physalis/core": "workspace:*",
+    "@physalis/mcp": "workspace:*",
+    "@physalis/telemetry": "workspace:*",
+    "@opentelemetry/api": "1.10.0",
+    "hono": "4.13.16",
+    "import-in-the-middle": "3.5.3",
+    "jose": "6.2.15",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@modelcontextprotocol/sdk": "1.32.2",
+    "@opentelemetry/context-async-hooks": "3.0.0",
+    "@opentelemetry/sdk-logs": "3.0.0",
+    "@opentelemetry/sdk-trace": "3.0.0",
+    "@seriousme/openapi-schema-validator": "2.11.0"
+  }
+}

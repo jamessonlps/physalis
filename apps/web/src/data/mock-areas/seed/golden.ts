@@ -1,0 +1,76 @@
+import type { ChatCitation, GoldenCandidateItem } from '@physalis/ui';
+
+const citationFusion: ChatCitation = {
+  n: 1,
+  kind: 'doc',
+  ref: 'Hybrid search',
+  title: 'Hybrid search: layers and fusion',
+  revision: 7,
+  excerpt: 'The lexical and vector layers run together, fused by Reciprocal Rank Fusion.',
+  where: 'Brain › Architecture',
+};
+
+const citationP95: ChatCitation = {
+  n: 2,
+  kind: 'task',
+  ref: 'TASK-130',
+  title: 'Measure p95 of lexical search',
+  revision: 2,
+  excerpt: 'Measure the p95 of lexical search with 10k items, with and without unaccent, before turning on the fusion.',
+  where: 'Physalis › v1 › Brain',
+};
+
+export const GOLDEN_CANDIDATES: readonly GoldenCandidateItem[] = [
+  {
+    id: 'golden-1',
+    state: 'pending',
+    cause: 'ranking',
+    suggestedCause: 'ranking',
+    rating: { reason: 'wrong-source', note: 'The right source was the fusion doc.' },
+    conversationTitle: 'How the search fuses the layers',
+    question: 'How does hybrid search combine the results of the two layers?',
+    answer: { markdown: 'The fusion uses the average of the distances [2], and the cutoff is 0.8.', citations: [citationFusion, citationP95], unsupportedClaims: 1, stopped: false },
+    createdAt: '2026-10-27T10:20:00-03:00',
+    decidedAt: null,
+    note: null,
+  },
+  {
+    id: 'golden-2',
+    state: 'pending',
+    cause: 'search',
+    suggestedCause: 'search',
+    rating: { reason: 'not-found', note: null },
+    conversationTitle: 'Contract deadline with the print shop',
+    question: 'What is the delivery deadline agreed with the print shop?',
+    answer: { markdown: 'I found nothing about the contract with the print shop. The deadline is usually 15 days.', citations: [], unsupportedClaims: 2, stopped: false },
+    createdAt: '2026-10-26T15:40:00-03:00',
+    decidedAt: null,
+    note: null,
+  },
+  {
+    id: 'golden-3',
+    state: 'pending',
+    cause: 'outdated',
+    suggestedCause: 'outdated',
+    rating: { reason: 'outdated', note: null },
+    conversationTitle: 'Postgres version',
+    question: 'Which Postgres version does the environment use?',
+    answer: { markdown: 'The environment uses Postgres 16 [1].', citations: [{ ...citationFusion, ref: 'Infrastructure', title: 'Dev infrastructure', excerpt: 'The compose brings up Postgres 16.' }], unsupportedClaims: 0, stopped: true },
+    createdAt: '2026-10-25T09:05:00-03:00',
+    decidedAt: null,
+    note: null,
+  },
+  {
+    id: 'golden-4',
+    state: 'accepted',
+    cause: 'context',
+    suggestedCause: 'ranking',
+    rating: { reason: 'wrong-source', note: null },
+    conversationTitle: 'Import dependencies',
+    question: 'What blocks the Obsidian import?',
+    answer: { markdown: 'Nothing blocks the import [2].', citations: [citationP95], unsupportedClaims: 0, stopped: false },
+    createdAt: '2026-10-20T11:00:00-03:00',
+    decidedAt: '2026-10-21T08:20:00-03:00',
+    note: 'It should have read the whole list Backend.',
+  },
+];

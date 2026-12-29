@@ -1,0 +1,904 @@
+{
+  "annotations": {},
+  "description": "MCP server tool calls by tool and outcome, the 429s from the per-token limit, and the agent sessions and plans from the trace metrics.",
+  "editable": false,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 1,
+  "id": null,
+  "links": [
+    {
+      "asDropdown": true,
+      "icon": "",
+      "includeVars": true,
+      "keepTime": true,
+      "tags": [
+        "physalis"
+      ],
+      "targetBlank": false,
+      "title": "Physalis dashboards",
+      "tooltip": "",
+      "type": "dashboards"
+    },
+    {
+      "asDropdown": false,
+      "icon": "external link",
+      "includeVars": false,
+      "keepTime": false,
+      "tags": [],
+      "targetBlank": false,
+      "title": "Explore traces",
+      "tooltip": "",
+      "type": "link",
+      "url": "/explore?schemaVersion=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22tempo%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22tempo%22%2C%22uid%22%3A%22tempo%22%7D%2C%22queryType%22%3A%22traceql%22%2C%22query%22%3A%22%7Bresource.service.name%3D~%5C%22physalis-.*%5C%22%7D%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D"
+    },
+    {
+      "asDropdown": false,
+      "icon": "external link",
+      "includeVars": false,
+      "keepTime": false,
+      "tags": [],
+      "targetBlank": false,
+      "title": "Explore logs",
+      "tooltip": "",
+      "type": "link",
+      "url": "/explore?schemaVersion=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22query%22%3A%22%7Bservice_name%3D~%5C%22physalis-.*%5C%22%7D%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D"
+    }
+  ],
+  "panels": [
+    {
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 0
+      },
+      "id": 1,
+      "panels": [],
+      "title": "In the interval",
+      "type": "row"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "description": "MCP tool calls in the chosen interval.",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "fixedColor": "text",
+            "mode": "fixed"
+          },
+          "noValue": "No data",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "blue",
+                "value": null
+              }
+            ]
+          },
+          "unit": "none"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 6,
+        "x": 0,
+        "y": 1
+      },
+      "id": 2,
+      "options": {
+        "colorMode": "none",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "percentChangeColorMode": "standard",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "values": false
+        },
+        "showPercentChange": false,
+        "textMode": "value",
+        "wideLayout": true
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum((sum by () (last_over_time(physalis_mcp_tool_calls_total{deployment_environment_name=~\"$environment\"}[$__range])) - (sum by () (physalis_mcp_tool_calls_total{deployment_environment_name=~\"$environment\"} offset $__range and last_over_time(physalis_mcp_tool_calls_total{deployment_environment_name=~\"$environment\"}[$__range])) or sum by () (last_over_time(physalis_mcp_tool_calls_total{deployment_environment_name=~\"$environment\"}[$__range])) * 0))) or vector(0)",
+          "instant": true,
+          "legendFormat": "calls",
+          "range": false,
+          "refId": "A"
+        }
+      ],
+      "title": "Tool calls",
+      "transparent": false,
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "description": "Share of the tool calls that ended in error (validation, permission, not found, quota).",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "fixedColor": "text",
+            "mode": "fixed"
+          },
+          "decimals": 1,
+          "noValue": "No calls",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "blue",
+                "value": null
+              }
+            ]
+          },
+          "unit": "percentunit"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 6,
+        "x": 6,
+        "y": 1
+      },
+      "id": 3,
+      "links": [
+        {
+          "asDropdown": false,
+          "icon": "",
+          "includeVars": false,
+          "keepTime": false,
+          "placement": "inControlsMenu",
+          "tags": [],
+          "targetBlank": false,
+          "title": "Logs",
+          "tooltip": "",
+          "type": "link",
+          "url": "/d/physalis-logs?${__url_time_range}&${environment:queryparam}"
+        }
+      ],
+      "options": {
+        "colorMode": "none",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "percentChangeColorMode": "standard",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "values": false
+        },
+        "showPercentChange": false,
+        "textMode": "value",
+        "wideLayout": true
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "(sum((sum by () (last_over_time(physalis_mcp_tool_calls_total{deployment_environment_name=~\"$environment\", physalis_outcome=\"error\"}[$__range])) - (sum by () (physalis_mcp_tool_calls_total{deployment_environment_name=~\"$environment\", physalis_outcome=\"error\"} offset $__range and last_over_time(physalis_mcp_tool_calls_total{deployment_environment_name=~\"$environment\", physalis_outcome=\"error\"}[$__range])) or sum by () (last_over_time(physalis_mcp_tool_calls_total{deployment_environment_name=~\"$environment\", physalis_outcome=\"error\"}[$__range])) * 0))) or vector(0)) / sum((sum by () (last_over_time(physalis_mcp_tool_calls_total{deployment_environment_name=~\"$environment\"}[$__range])) - (sum by () (physalis_mcp_tool_calls_total{deployment_environment_name=~\"$environment\"} offset $__range and last_over_time(physalis_mcp_tool_calls_total{deployment_environment_name=~\"$environment\"}[$__range])) or sum by () (last_over_time(physalis_mcp_tool_calls_total{deployment_environment_name=~\"$environment\"}[$__range])) * 0)))",
+          "instant": true,
+          "legendFormat": "with errors",
+          "range": false,
+          "refId": "A"
+        }
+      ],
+      "title": "With errors",
+      "transparent": false,
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "description": "MCP requests refused with 429 by the per-token limit (MCP_RATE_LIMIT_PER_MINUTE) in the interval.",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "fixedColor": "text",
+            "mode": "fixed"
+          },
+          "noValue": "No data",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "blue",
+                "value": null
+              }
+            ]
+          },
+          "unit": "none"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 6,
+        "x": 12,
+        "y": 1
+      },
+      "id": 4,
+      "options": {
+        "colorMode": "none",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "percentChangeColorMode": "standard",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "values": false
+        },
+        "showPercentChange": false,
+        "textMode": "value",
+        "wideLayout": true
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum((sum by () (last_over_time(physalis_mcp_rate_limited_total{deployment_environment_name=~\"$environment\"}[$__range])) - (sum by () (physalis_mcp_rate_limited_total{deployment_environment_name=~\"$environment\"} offset $__range and last_over_time(physalis_mcp_rate_limited_total{deployment_environment_name=~\"$environment\"}[$__range])) or sum by () (last_over_time(physalis_mcp_rate_limited_total{deployment_environment_name=~\"$environment\"}[$__range])) * 0))) or vector(0)",
+          "instant": true,
+          "legendFormat": "429",
+          "range": false,
+          "refId": "A"
+        }
+      ],
+      "title": "Refused by the limit (429)",
+      "transparent": false,
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "description": "Agent sessions created in the interval, from the metrics Tempo derives from the traces.",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "fixedColor": "text",
+            "mode": "fixed"
+          },
+          "noValue": "No data",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "blue",
+                "value": null
+              }
+            ]
+          },
+          "unit": "none"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 6,
+        "x": 18,
+        "y": 1
+      },
+      "id": 5,
+      "options": {
+        "colorMode": "none",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "percentChangeColorMode": "standard",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "values": false
+        },
+        "showPercentChange": false,
+        "textMode": "value",
+        "wideLayout": true
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum(round(sum by (span_name) (increase(traces_spanmetrics_calls_total{span_name=~\"agent_session\\\\.create\"}[$__range])))) or vector(0)",
+          "instant": true,
+          "legendFormat": "sessions",
+          "range": false,
+          "refId": "A"
+        }
+      ],
+      "title": "Agent sessions opened",
+      "transparent": false,
+      "type": "stat"
+    },
+    {
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 5
+      },
+      "id": 6,
+      "panels": [],
+      "title": "Tools",
+      "type": "row"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "description": "MCP tool calls in each interval, by tool and outcome (ok, error).",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "bars",
+            "fillOpacity": 80,
+            "lineWidth": 2,
+            "spanNulls": false,
+            "stacking": {
+              "mode": "normal"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "noValue": "No tool call",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "blue",
+                "value": null
+              }
+            ]
+          },
+          "unit": "none"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 16,
+        "x": 0,
+        "y": 6
+      },
+      "id": 7,
+      "interval": "1m",
+      "options": {
+        "legend": {
+          "calcs": [
+            "sum"
+          ],
+          "displayMode": "table",
+          "placement": "right",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "(sum by (physalis_tool, physalis_outcome) (last_over_time(physalis_mcp_tool_calls_total{deployment_environment_name=~\"$environment\"}[$__interval])) - (sum by (physalis_tool, physalis_outcome) (physalis_mcp_tool_calls_total{deployment_environment_name=~\"$environment\"} offset $__interval and last_over_time(physalis_mcp_tool_calls_total{deployment_environment_name=~\"$environment\"}[$__interval])) or sum by (physalis_tool, physalis_outcome) (last_over_time(physalis_mcp_tool_calls_total{deployment_environment_name=~\"$environment\"}[$__interval])) * 0))",
+          "legendFormat": "{{physalis_tool}} · {{physalis_outcome}}",
+          "refId": "A"
+        }
+      ],
+      "title": "Calls by tool and outcome",
+      "transparent": false,
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "description": "MCP requests refused with 429 in each interval.",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "bars",
+            "fillOpacity": 80,
+            "lineWidth": 2,
+            "spanNulls": false,
+            "stacking": {
+              "mode": "normal"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "noValue": "No 429",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "blue",
+                "value": null
+              }
+            ]
+          },
+          "unit": "none"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 8,
+        "x": 16,
+        "y": 6
+      },
+      "id": 8,
+      "interval": "1m",
+      "options": {
+        "legend": {
+          "calcs": [],
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "(sum by () (last_over_time(physalis_mcp_rate_limited_total{deployment_environment_name=~\"$environment\"}[$__interval])) - (sum by () (physalis_mcp_rate_limited_total{deployment_environment_name=~\"$environment\"} offset $__interval and last_over_time(physalis_mcp_rate_limited_total{deployment_environment_name=~\"$environment\"}[$__interval])) or sum by () (last_over_time(physalis_mcp_rate_limited_total{deployment_environment_name=~\"$environment\"}[$__interval])) * 0))",
+          "legendFormat": "429",
+          "refId": "A"
+        }
+      ],
+      "title": "Refused by the limit (429)",
+      "transparent": false,
+      "type": "timeseries"
+    },
+    {
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 15
+      },
+      "id": 9,
+      "panels": [],
+      "title": "Sessions and plans",
+      "type": "row"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "description": "Agent session operations per second (create, extend, end, undo), from the trace metrics.",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "fillOpacity": 10,
+            "lineWidth": 2,
+            "spanNulls": false,
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "noValue": "No session in the interval",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "blue",
+                "value": null
+              }
+            ]
+          },
+          "unit": "ops"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 16
+      },
+      "id": 10,
+      "options": {
+        "legend": {
+          "calcs": [],
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum by (span_name) (rate(traces_spanmetrics_calls_total{span_name=~\"agent_session\\\\.create|agent_session\\\\.end|agent_session\\\\.extend|agent_session\\\\.list|agent_session\\\\.read|session\\\\.undo|session\\\\.undo_preview\"}[$__rate_interval]))",
+          "legendFormat": "{{span_name}}",
+          "refId": "A"
+        }
+      ],
+      "title": "Agent sessions",
+      "transparent": false,
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "description": "Plans proposed by the agents and decided by the person (approve, refuse), per second.",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "fillOpacity": 10,
+            "lineWidth": 2,
+            "spanNulls": false,
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "noValue": "No plan in the interval",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "blue",
+                "value": null
+              }
+            ]
+          },
+          "unit": "ops"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 16
+      },
+      "id": 11,
+      "options": {
+        "legend": {
+          "calcs": [],
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum by (span_name) (rate(traces_spanmetrics_calls_total{span_name=~\"plan\\\\.approve|plan\\\\.get|plan\\\\.list|plan\\\\.propose|plan\\\\.reject\"}[$__rate_interval]))",
+          "legendFormat": "{{span_name}}",
+          "refId": "A"
+        }
+      ],
+      "title": "Plans",
+      "transparent": false,
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "description": "Calls, error share and p95 of the MCP operations (tool, resource, token, session and plan). Click a row to see its traces.",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "custom": {
+            "align": "auto",
+            "inspect": false
+          },
+          "links": [
+            {
+              "asDropdown": false,
+              "icon": "",
+              "includeVars": false,
+              "keepTime": false,
+              "placement": "inControlsMenu",
+              "tags": [],
+              "targetBlank": false,
+              "title": "See the traces of this operation",
+              "tooltip": "",
+              "type": "link",
+              "url": "/explore?schemaVersion=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22tempo%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22tempo%22%2C%22uid%22%3A%22tempo%22%7D%2C%22queryType%22%3A%22traceql%22%2C%22query%22%3A%22%7Bname%3D%5C%22${__data.fields.Operation}%5C%22%7D%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D"
+            }
+          ],
+          "noValue": "No data",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "unit": "none"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Calls"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "none"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "With errors"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "percentunit"
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "text",
+                      "value": null
+                    },
+                    {
+                      "color": "red",
+                      "value": 0.001
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "p95"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "s"
+              }
+            ]
+          }
+        ]
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 24,
+        "x": 0,
+        "y": 24
+      },
+      "id": 12,
+      "options": {
+        "cellHeight": "sm",
+        "footer": {
+          "countRows": false,
+          "reducer": [],
+          "show": false
+        },
+        "frameIndex": 0,
+        "showHeader": true,
+        "showTypeIcons": false,
+        "sortBy": [
+          {
+            "desc": true,
+            "displayName": "Calls"
+          }
+        ]
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "round(sum by (service, span_name) (increase(traces_spanmetrics_calls_total{span_name=~\"mcp_resource\\\\.read|mcp_token\\\\.authenticate|mcp_token\\\\.create|mcp_token\\\\.list|mcp_token\\\\.revoke|mcp_tool\\\\.call|agent_session\\\\.create|agent_session\\\\.end|agent_session\\\\.extend|agent_session\\\\.list|agent_session\\\\.read|session\\\\.undo|session\\\\.undo_preview|plan\\\\.approve|plan\\\\.get|plan\\\\.list|plan\\\\.propose|plan\\\\.reject\"}[$__range])))",
+          "format": "table",
+          "instant": true,
+          "legendFormat": "__auto",
+          "range": false,
+          "refId": "A"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "(sum by (service, span_name) (increase(traces_spanmetrics_calls_total{span_name=~\"mcp_resource\\\\.read|mcp_token\\\\.authenticate|mcp_token\\\\.create|mcp_token\\\\.list|mcp_token\\\\.revoke|mcp_tool\\\\.call|agent_session\\\\.create|agent_session\\\\.end|agent_session\\\\.extend|agent_session\\\\.list|agent_session\\\\.read|session\\\\.undo|session\\\\.undo_preview|plan\\\\.approve|plan\\\\.get|plan\\\\.list|plan\\\\.propose|plan\\\\.reject\", status_code=\"STATUS_CODE_ERROR\"}[$__range])) or sum by (service, span_name) (increase(traces_spanmetrics_calls_total{span_name=~\"mcp_resource\\\\.read|mcp_token\\\\.authenticate|mcp_token\\\\.create|mcp_token\\\\.list|mcp_token\\\\.revoke|mcp_tool\\\\.call|agent_session\\\\.create|agent_session\\\\.end|agent_session\\\\.extend|agent_session\\\\.list|agent_session\\\\.read|session\\\\.undo|session\\\\.undo_preview|plan\\\\.approve|plan\\\\.get|plan\\\\.list|plan\\\\.propose|plan\\\\.reject\"}[$__range])) * 0) / sum by (service, span_name) (increase(traces_spanmetrics_calls_total{span_name=~\"mcp_resource\\\\.read|mcp_token\\\\.authenticate|mcp_token\\\\.create|mcp_token\\\\.list|mcp_token\\\\.revoke|mcp_tool\\\\.call|agent_session\\\\.create|agent_session\\\\.end|agent_session\\\\.extend|agent_session\\\\.list|agent_session\\\\.read|session\\\\.undo|session\\\\.undo_preview|plan\\\\.approve|plan\\\\.get|plan\\\\.list|plan\\\\.propose|plan\\\\.reject\"}[$__range]))",
+          "format": "table",
+          "instant": true,
+          "legendFormat": "__auto",
+          "range": false,
+          "refId": "B"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "histogram_quantile(0.95, sum by (le, service, span_name) (rate(traces_spanmetrics_latency_bucket{span_name=~\"mcp_resource\\\\.read|mcp_token\\\\.authenticate|mcp_token\\\\.create|mcp_token\\\\.list|mcp_token\\\\.revoke|mcp_tool\\\\.call|agent_session\\\\.create|agent_session\\\\.end|agent_session\\\\.extend|agent_session\\\\.list|agent_session\\\\.read|session\\\\.undo|session\\\\.undo_preview|plan\\\\.approve|plan\\\\.get|plan\\\\.list|plan\\\\.propose|plan\\\\.reject\"}[$__range])))",
+          "format": "table",
+          "instant": true,
+          "legendFormat": "__auto",
+          "range": false,
+          "refId": "C"
+        }
+      ],
+      "title": "MCP operations in the interval",
+      "transformations": [
+        {
+          "id": "merge",
+          "options": {}
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true
+            },
+            "indexByName": {
+              "Value #A": 2,
+              "Value #B": 3,
+              "Value #C": 4,
+              "service": 0,
+              "span_name": 1
+            },
+            "renameByName": {
+              "Value #A": "Calls",
+              "Value #B": "With errors",
+              "Value #C": "p95",
+              "service": "Service",
+              "span_name": "Operation"
+            }
+          }
+        }
+      ],
+      "transparent": false,
+      "type": "table"
+    }
+  ],
+  "refresh": "1m",
+  "schemaVersion": 42,
+  "tags": [
+    "physalis"
+  ],
+  "templating": {
+    "list": [
+      {
+        "allValue": ".*",
+        "allowCustomValue": true,
+        "auto": false,
+        "auto_count": 30,
+        "auto_min": "10s",
+        "current": {
+          "text": "All",
+          "value": "$__all"
+        },
+        "datasource": {
+          "type": "prometheus",
+          "uid": "prometheus"
+        },
+        "description": "dev or production: the deployment.environment.name of the services.",
+        "includeAll": true,
+        "label": "Environment",
+        "multi": false,
+        "name": "environment",
+        "query": "label_values(process_memory_usage_bytes, deployment_environment_name)",
+        "refresh": 2,
+        "skipUrlSync": false,
+        "sort": 1,
+        "type": "query"
+      }
+    ]
+  },
+  "time": {
+    "from": "now-6h",
+    "to": "now"
+  },
+  "timepicker": {
+    "hidden": false,
+    "refresh_intervals": [
+      "30s",
+      "1m",
+      "5m",
+      "15m",
+      "1h"
+    ]
+  },
+  "timezone": "browser",
+  "title": "MCP and agents",
+  "uid": "physalis-mcp"
+}

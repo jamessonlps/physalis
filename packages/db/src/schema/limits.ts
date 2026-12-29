@@ -1,0 +1,16 @@
+export const TAG_NAME_MAX = 40;
+export const FIELD_OPTION_LABEL_MAX = 40;
+export const FIELD_NAME_MAX = 60;
+export const FIELD_TEXT_MAX = 1000;
+export const CHECKLIST_TITLE_MAX = 200;
+export const CHECKLIST_ITEM_MAX = 500;
+export const VIEW_NAME_MAX = 100;
+export const DOC_MAX_BYTES = 1048576;
+export const DOC_EDIT_PAYLOAD_MAX_BYTES = 2097152;
+export const ATTACHMENT_MAX_BYTES = 26214400;
+export const PLAN_MAX_OPERATIONS = 100;
+export const PLAN_TTL_MINUTES = 15;
+export const EMBEDDING_DIMENSION_MAX = 16000;
+export const CHUNK_TEXT_MAX = 60000;
+export const CHAT_MESSAGE_MAX_BYTES = 262144;
+export const FEEDBACK_NOTE_MAX = 1000;

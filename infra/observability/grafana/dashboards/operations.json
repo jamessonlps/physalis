@@ -1,0 +1,633 @@
+{
+  "annotations": {},
+  "description": "The app operations (the SPAN_NAMES spans) from the metrics Tempo derives from the traces: the table by calls, error and p95, the trend of the most used and the slowest, and the service map. The Tempo metrics have no environment label.",
+  "editable": false,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 1,
+  "id": null,
+  "links": [
+    {
+      "asDropdown": true,
+      "icon": "",
+      "includeVars": true,
+      "keepTime": true,
+      "tags": [
+        "physalis"
+      ],
+      "targetBlank": false,
+      "title": "Physalis dashboards",
+      "tooltip": "",
+      "type": "dashboards"
+    },
+    {
+      "asDropdown": false,
+      "icon": "external link",
+      "includeVars": false,
+      "keepTime": false,
+      "tags": [],
+      "targetBlank": false,
+      "title": "Explore traces",
+      "tooltip": "",
+      "type": "link",
+      "url": "/explore?schemaVersion=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22tempo%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22tempo%22%2C%22uid%22%3A%22tempo%22%7D%2C%22queryType%22%3A%22traceql%22%2C%22query%22%3A%22%7Bresource.service.name%3D~%5C%22physalis-.*%5C%22%7D%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D"
+    },
+    {
+      "asDropdown": false,
+      "icon": "external link",
+      "includeVars": false,
+      "keepTime": false,
+      "tags": [],
+      "targetBlank": false,
+      "title": "Explore logs",
+      "tooltip": "",
+      "type": "link",
+      "url": "/explore?schemaVersion=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22query%22%3A%22%7Bservice_name%3D~%5C%22physalis-.*%5C%22%7D%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D"
+    }
+  ],
+  "panels": [
+    {
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 0
+      },
+      "id": 1,
+      "panels": [],
+      "title": "Operations table",
+      "type": "row"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "description": "Calls, error share and p95 of each core operation in the interval. Sort by the column you want and click a row to see its traces.",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "custom": {
+            "align": "auto",
+            "inspect": false
+          },
+          "links": [
+            {
+              "asDropdown": false,
+              "icon": "",
+              "includeVars": false,
+              "keepTime": false,
+              "placement": "inControlsMenu",
+              "tags": [],
+              "targetBlank": false,
+              "title": "See the traces of this operation",
+              "tooltip": "",
+              "type": "link",
+              "url": "/explore?schemaVersion=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22tempo%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22tempo%22%2C%22uid%22%3A%22tempo%22%7D%2C%22queryType%22%3A%22traceql%22%2C%22query%22%3A%22%7Bname%3D%5C%22${__data.fields.Operation}%5C%22%7D%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D"
+            }
+          ],
+          "noValue": "No data",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "unit": "none"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Calls"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "none"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "With errors"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "percentunit"
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "text",
+                      "value": null
+                    },
+                    {
+                      "color": "red",
+                      "value": 0.001
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "p95"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "s"
+              }
+            ]
+          }
+        ]
+      },
+      "gridPos": {
+        "h": 14,
+        "w": 24,
+        "x": 0,
+        "y": 1
+      },
+      "id": 2,
+      "options": {
+        "cellHeight": "sm",
+        "footer": {
+          "countRows": false,
+          "reducer": [],
+          "show": false
+        },
+        "frameIndex": 0,
+        "showHeader": true,
+        "showTypeIcons": false,
+        "sortBy": [
+          {
+            "desc": true,
+            "displayName": "Calls"
+          }
+        ]
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "round(sum by (service, span_name) (increase(traces_spanmetrics_calls_total{service=~\"$service\", span_name=~\"space\\\\.create|folder\\\\.create|list\\\\.create|space\\\\.rename|folder\\\\.rename|list\\\\.rename|space\\\\.reorder|folder\\\\.move|list\\\\.move|tag\\\\.create|tag\\\\.update|tag\\\\.delete|tag\\\\.list|status\\\\.list|status\\\\.create|status\\\\.update|status\\\\.reorder|status\\\\.delete|status\\\\.replace|field\\\\.create|field\\\\.update|field\\\\.delete|field\\\\.list|task_tags\\\\.set|task_tags\\\\.list|task_fields\\\\.set|task_fields\\\\.list|task_links\\\\.list|task_links\\\\.add|task_links\\\\.remove|task_links\\\\.candidates|task_recurrence\\\\.get|task_recurrence\\\\.set|task_recurrence\\\\.spawn|reminder\\\\.create|reminder\\\\.list|reminder\\\\.delete|reminder\\\\.retry|reminder\\\\.dispatch|notification\\\\.list|notification\\\\.unread_count|notification\\\\.read|notification\\\\.read_all|notification\\\\.cleanup|comment\\\\.list|comment\\\\.create|comment\\\\.edit|comment\\\\.delete|favorite\\\\.list|favorite\\\\.set|favorite\\\\.unset|view\\\\.list|view\\\\.create|view\\\\.update|view\\\\.delete|view\\\\.save_origin|doc\\\\.create|doc\\\\.read|doc\\\\.list|doc\\\\.rename|doc_version\\\\.list|doc_version\\\\.read|doc_version\\\\.restore|doc_version\\\\.prune|doc\\\\.move|doc\\\\.restore|doc\\\\.list_archived|doc\\\\.archive|doc\\\\.delete|doc\\\\.restore_from_trash|doc\\\\.purge|doc\\\\.append|doc\\\\.edit|collab\\\\.authenticate|collab\\\\.load|collab\\\\.store|collab\\\\.apply_operation|checklist\\\\.create|checklist\\\\.rename|checklist\\\\.delete|checklist\\\\.list|checklist_item\\\\.add|checklist_item\\\\.update|checklist_item\\\\.delete|checklist_item\\\\.reorder|task\\\\.create|task\\\\.read|task\\\\.update|task\\\\.reorder|task\\\\.move|task\\\\.move_undo|task\\\\.bulk_update|task\\\\.bulk_update_undo|task\\\\.set_parent|task\\\\.list|task\\\\.archive|task\\\\.restore|task\\\\.list_archived|task\\\\.delete|task\\\\.restore_from_trash|task\\\\.purge|task\\\\.list_trash|trash\\\\.purge|task\\\\.subtasks|task\\\\.activity|hierarchy\\\\.read|hierarchy\\\\.list_statuses|hierarchy\\\\.list_ids_under_root|actors\\\\.list|my_work\\\\.read|search\\\\.lexical|auth\\\\.login|auth\\\\.logout|auth\\\\.change_password|auth\\\\.update_profile|auth\\\\.first_access|auth\\\\.login_identity|auth\\\\.throttle|mcp_token\\\\.create|mcp_token\\\\.list|mcp_token\\\\.revoke|mcp_token\\\\.authenticate|agent_session\\\\.create|agent_session\\\\.end|agent_session\\\\.extend|agent_session\\\\.list|agent_session\\\\.read|session\\\\.undo_preview|session\\\\.undo|mcp_tool\\\\.call|mcp_resource\\\\.read|backup_overview\\\\.read|backup_destination\\\\.update|backup_destination\\\\.read_for_ops|backup_sealing_key\\\\.read|backup_validation\\\\.request|backup_validation\\\\.take|backup_validation\\\\.record|backup_run\\\\.start|backup_run\\\\.finish|backup_lock\\\\.run|backup_ops_key\\\\.publish|backup_ops\\\\.heartbeat|backup_run\\\\.close_orphans|backup_run\\\\.discard_running|backup_state\\\\.read_for_ops|backup_snapshot\\\\.run|backup\\\\.run|backup\\\\.destination\\\\.check|backup\\\\.migrate|backup\\\\.restore_drill|backup\\\\.restore|ai\\\\.generate|ai\\\\.embed|ai_budget\\\\.reserve|ai_budget\\\\.settle|ai_budget\\\\.release|ai_usage\\\\.read|ai_policy\\\\.set|ai_policy\\\\.list|ai_policy\\\\.local_only_lists|ai_credential\\\\.set|ai_credential\\\\.remove|ai_app_models\\\\.set|ai_brain_ability\\\\.set|ai_settings\\\\.load|ai_context\\\\.task|ai_context\\\\.list|file\\\\.upload|file\\\\.open|file\\\\.discard|file\\\\.cleanup|attachment\\\\.list|attachment\\\\.add|attachment\\\\.remove|job\\\\.run|index\\\\.publish|index\\\\.sweep|plan\\\\.propose|plan\\\\.list|plan\\\\.get|plan\\\\.approve|plan\\\\.reject|search\\\\.hybrid|search\\\\.semantic|link\\\\.extract|link\\\\.sweep|graph\\\\.expand|extract\\\\.run|extract\\\\.file|backup\\\\.rotate_key|backup_ops_key\\\\.read|backup_ops_key\\\\.commit_rotation|chat\\\\.conversation_list|chat\\\\.conversation_create|chat\\\\.conversation_read|chat\\\\.conversation_rename|chat\\\\.conversation_delete|chat_export\\\\.run|chat_usage\\\\.read|chat\\\\.turn_start|chat\\\\.turn_check|chat\\\\.turn_finish|chat\\\\.rate|chat\\\\.unrate|chat\\\\.source_read|chat\\\\.sources_describe|chat\\\\.tasks_list|chat\\\\.context_expand|chat\\\\.context_options|chat\\\\.answer|chat\\\\.tool|chat_proposal\\\\.accept|chat_proposal\\\\.discard|chat_edit\\\\.apply|chat_edit\\\\.undo|import\\\\.begin|import\\\\.record_note|import\\\\.finish|import\\\\.retry_request|import\\\\.retry_run|import\\\\.read|change_feed\\\\.connect|golden\\\\.list|golden\\\\.decide|eval\\\\.record|github_credential\\\\.set|github_credential\\\\.remove|github_settings\\\\.read|pull_request\\\\.link|pull_request\\\\.unlink|pull_request\\\\.list|github\\\\.sync|oauth_client\\\\.register|oauth_client\\\\.read|oauth_client\\\\.store|oauth_request\\\\.create|oauth_request\\\\.read|oauth_request\\\\.approve|oauth_request\\\\.deny|oauth_token\\\\.exchange|oauth_token\\\\.refresh|oauth_token\\\\.revoke|oauth_token\\\\.authenticate\"}[$__range])))",
+          "format": "table",
+          "instant": true,
+          "legendFormat": "__auto",
+          "range": false,
+          "refId": "A"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "(sum by (service, span_name) (increase(traces_spanmetrics_calls_total{service=~\"$service\", span_name=~\"space\\\\.create|folder\\\\.create|list\\\\.create|space\\\\.rename|folder\\\\.rename|list\\\\.rename|space\\\\.reorder|folder\\\\.move|list\\\\.move|tag\\\\.create|tag\\\\.update|tag\\\\.delete|tag\\\\.list|status\\\\.list|status\\\\.create|status\\\\.update|status\\\\.reorder|status\\\\.delete|status\\\\.replace|field\\\\.create|field\\\\.update|field\\\\.delete|field\\\\.list|task_tags\\\\.set|task_tags\\\\.list|task_fields\\\\.set|task_fields\\\\.list|task_links\\\\.list|task_links\\\\.add|task_links\\\\.remove|task_links\\\\.candidates|task_recurrence\\\\.get|task_recurrence\\\\.set|task_recurrence\\\\.spawn|reminder\\\\.create|reminder\\\\.list|reminder\\\\.delete|reminder\\\\.retry|reminder\\\\.dispatch|notification\\\\.list|notification\\\\.unread_count|notification\\\\.read|notification\\\\.read_all|notification\\\\.cleanup|comment\\\\.list|comment\\\\.create|comment\\\\.edit|comment\\\\.delete|favorite\\\\.list|favorite\\\\.set|favorite\\\\.unset|view\\\\.list|view\\\\.create|view\\\\.update|view\\\\.delete|view\\\\.save_origin|doc\\\\.create|doc\\\\.read|doc\\\\.list|doc\\\\.rename|doc_version\\\\.list|doc_version\\\\.read|doc_version\\\\.restore|doc_version\\\\.prune|doc\\\\.move|doc\\\\.restore|doc\\\\.list_archived|doc\\\\.archive|doc\\\\.delete|doc\\\\.restore_from_trash|doc\\\\.purge|doc\\\\.append|doc\\\\.edit|collab\\\\.authenticate|collab\\\\.load|collab\\\\.store|collab\\\\.apply_operation|checklist\\\\.create|checklist\\\\.rename|checklist\\\\.delete|checklist\\\\.list|checklist_item\\\\.add|checklist_item\\\\.update|checklist_item\\\\.delete|checklist_item\\\\.reorder|task\\\\.create|task\\\\.read|task\\\\.update|task\\\\.reorder|task\\\\.move|task\\\\.move_undo|task\\\\.bulk_update|task\\\\.bulk_update_undo|task\\\\.set_parent|task\\\\.list|task\\\\.archive|task\\\\.restore|task\\\\.list_archived|task\\\\.delete|task\\\\.restore_from_trash|task\\\\.purge|task\\\\.list_trash|trash\\\\.purge|task\\\\.subtasks|task\\\\.activity|hierarchy\\\\.read|hierarchy\\\\.list_statuses|hierarchy\\\\.list_ids_under_root|actors\\\\.list|my_work\\\\.read|search\\\\.lexical|auth\\\\.login|auth\\\\.logout|auth\\\\.change_password|auth\\\\.update_profile|auth\\\\.first_access|auth\\\\.login_identity|auth\\\\.throttle|mcp_token\\\\.create|mcp_token\\\\.list|mcp_token\\\\.revoke|mcp_token\\\\.authenticate|agent_session\\\\.create|agent_session\\\\.end|agent_session\\\\.extend|agent_session\\\\.list|agent_session\\\\.read|session\\\\.undo_preview|session\\\\.undo|mcp_tool\\\\.call|mcp_resource\\\\.read|backup_overview\\\\.read|backup_destination\\\\.update|backup_destination\\\\.read_for_ops|backup_sealing_key\\\\.read|backup_validation\\\\.request|backup_validation\\\\.take|backup_validation\\\\.record|backup_run\\\\.start|backup_run\\\\.finish|backup_lock\\\\.run|backup_ops_key\\\\.publish|backup_ops\\\\.heartbeat|backup_run\\\\.close_orphans|backup_run\\\\.discard_running|backup_state\\\\.read_for_ops|backup_snapshot\\\\.run|backup\\\\.run|backup\\\\.destination\\\\.check|backup\\\\.migrate|backup\\\\.restore_drill|backup\\\\.restore|ai\\\\.generate|ai\\\\.embed|ai_budget\\\\.reserve|ai_budget\\\\.settle|ai_budget\\\\.release|ai_usage\\\\.read|ai_policy\\\\.set|ai_policy\\\\.list|ai_policy\\\\.local_only_lists|ai_credential\\\\.set|ai_credential\\\\.remove|ai_app_models\\\\.set|ai_brain_ability\\\\.set|ai_settings\\\\.load|ai_context\\\\.task|ai_context\\\\.list|file\\\\.upload|file\\\\.open|file\\\\.discard|file\\\\.cleanup|attachment\\\\.list|attachment\\\\.add|attachment\\\\.remove|job\\\\.run|index\\\\.publish|index\\\\.sweep|plan\\\\.propose|plan\\\\.list|plan\\\\.get|plan\\\\.approve|plan\\\\.reject|search\\\\.hybrid|search\\\\.semantic|link\\\\.extract|link\\\\.sweep|graph\\\\.expand|extract\\\\.run|extract\\\\.file|backup\\\\.rotate_key|backup_ops_key\\\\.read|backup_ops_key\\\\.commit_rotation|chat\\\\.conversation_list|chat\\\\.conversation_create|chat\\\\.conversation_read|chat\\\\.conversation_rename|chat\\\\.conversation_delete|chat_export\\\\.run|chat_usage\\\\.read|chat\\\\.turn_start|chat\\\\.turn_check|chat\\\\.turn_finish|chat\\\\.rate|chat\\\\.unrate|chat\\\\.source_read|chat\\\\.sources_describe|chat\\\\.tasks_list|chat\\\\.context_expand|chat\\\\.context_options|chat\\\\.answer|chat\\\\.tool|chat_proposal\\\\.accept|chat_proposal\\\\.discard|chat_edit\\\\.apply|chat_edit\\\\.undo|import\\\\.begin|import\\\\.record_note|import\\\\.finish|import\\\\.retry_request|import\\\\.retry_run|import\\\\.read|change_feed\\\\.connect|golden\\\\.list|golden\\\\.decide|eval\\\\.record|github_credential\\\\.set|github_credential\\\\.remove|github_settings\\\\.read|pull_request\\\\.link|pull_request\\\\.unlink|pull_request\\\\.list|github\\\\.sync|oauth_client\\\\.register|oauth_client\\\\.read|oauth_client\\\\.store|oauth_request\\\\.create|oauth_request\\\\.read|oauth_request\\\\.approve|oauth_request\\\\.deny|oauth_token\\\\.exchange|oauth_token\\\\.refresh|oauth_token\\\\.revoke|oauth_token\\\\.authenticate\", status_code=\"STATUS_CODE_ERROR\"}[$__range])) or sum by (service, span_name) (increase(traces_spanmetrics_calls_total{service=~\"$service\", span_name=~\"space\\\\.create|folder\\\\.create|list\\\\.create|space\\\\.rename|folder\\\\.rename|list\\\\.rename|space\\\\.reorder|folder\\\\.move|list\\\\.move|tag\\\\.create|tag\\\\.update|tag\\\\.delete|tag\\\\.list|status\\\\.list|status\\\\.create|status\\\\.update|status\\\\.reorder|status\\\\.delete|status\\\\.replace|field\\\\.create|field\\\\.update|field\\\\.delete|field\\\\.list|task_tags\\\\.set|task_tags\\\\.list|task_fields\\\\.set|task_fields\\\\.list|task_links\\\\.list|task_links\\\\.add|task_links\\\\.remove|task_links\\\\.candidates|task_recurrence\\\\.get|task_recurrence\\\\.set|task_recurrence\\\\.spawn|reminder\\\\.create|reminder\\\\.list|reminder\\\\.delete|reminder\\\\.retry|reminder\\\\.dispatch|notification\\\\.list|notification\\\\.unread_count|notification\\\\.read|notification\\\\.read_all|notification\\\\.cleanup|comment\\\\.list|comment\\\\.create|comment\\\\.edit|comment\\\\.delete|favorite\\\\.list|favorite\\\\.set|favorite\\\\.unset|view\\\\.list|view\\\\.create|view\\\\.update|view\\\\.delete|view\\\\.save_origin|doc\\\\.create|doc\\\\.read|doc\\\\.list|doc\\\\.rename|doc_version\\\\.list|doc_version\\\\.read|doc_version\\\\.restore|doc_version\\\\.prune|doc\\\\.move|doc\\\\.restore|doc\\\\.list_archived|doc\\\\.archive|doc\\\\.delete|doc\\\\.restore_from_trash|doc\\\\.purge|doc\\\\.append|doc\\\\.edit|collab\\\\.authenticate|collab\\\\.load|collab\\\\.store|collab\\\\.apply_operation|checklist\\\\.create|checklist\\\\.rename|checklist\\\\.delete|checklist\\\\.list|checklist_item\\\\.add|checklist_item\\\\.update|checklist_item\\\\.delete|checklist_item\\\\.reorder|task\\\\.create|task\\\\.read|task\\\\.update|task\\\\.reorder|task\\\\.move|task\\\\.move_undo|task\\\\.bulk_update|task\\\\.bulk_update_undo|task\\\\.set_parent|task\\\\.list|task\\\\.archive|task\\\\.restore|task\\\\.list_archived|task\\\\.delete|task\\\\.restore_from_trash|task\\\\.purge|task\\\\.list_trash|trash\\\\.purge|task\\\\.subtasks|task\\\\.activity|hierarchy\\\\.read|hierarchy\\\\.list_statuses|hierarchy\\\\.list_ids_under_root|actors\\\\.list|my_work\\\\.read|search\\\\.lexical|auth\\\\.login|auth\\\\.logout|auth\\\\.change_password|auth\\\\.update_profile|auth\\\\.first_access|auth\\\\.login_identity|auth\\\\.throttle|mcp_token\\\\.create|mcp_token\\\\.list|mcp_token\\\\.revoke|mcp_token\\\\.authenticate|agent_session\\\\.create|agent_session\\\\.end|agent_session\\\\.extend|agent_session\\\\.list|agent_session\\\\.read|session\\\\.undo_preview|session\\\\.undo|mcp_tool\\\\.call|mcp_resource\\\\.read|backup_overview\\\\.read|backup_destination\\\\.update|backup_destination\\\\.read_for_ops|backup_sealing_key\\\\.read|backup_validation\\\\.request|backup_validation\\\\.take|backup_validation\\\\.record|backup_run\\\\.start|backup_run\\\\.finish|backup_lock\\\\.run|backup_ops_key\\\\.publish|backup_ops\\\\.heartbeat|backup_run\\\\.close_orphans|backup_run\\\\.discard_running|backup_state\\\\.read_for_ops|backup_snapshot\\\\.run|backup\\\\.run|backup\\\\.destination\\\\.check|backup\\\\.migrate|backup\\\\.restore_drill|backup\\\\.restore|ai\\\\.generate|ai\\\\.embed|ai_budget\\\\.reserve|ai_budget\\\\.settle|ai_budget\\\\.release|ai_usage\\\\.read|ai_policy\\\\.set|ai_policy\\\\.list|ai_policy\\\\.local_only_lists|ai_credential\\\\.set|ai_credential\\\\.remove|ai_app_models\\\\.set|ai_brain_ability\\\\.set|ai_settings\\\\.load|ai_context\\\\.task|ai_context\\\\.list|file\\\\.upload|file\\\\.open|file\\\\.discard|file\\\\.cleanup|attachment\\\\.list|attachment\\\\.add|attachment\\\\.remove|job\\\\.run|index\\\\.publish|index\\\\.sweep|plan\\\\.propose|plan\\\\.list|plan\\\\.get|plan\\\\.approve|plan\\\\.reject|search\\\\.hybrid|search\\\\.semantic|link\\\\.extract|link\\\\.sweep|graph\\\\.expand|extract\\\\.run|extract\\\\.file|backup\\\\.rotate_key|backup_ops_key\\\\.read|backup_ops_key\\\\.commit_rotation|chat\\\\.conversation_list|chat\\\\.conversation_create|chat\\\\.conversation_read|chat\\\\.conversation_rename|chat\\\\.conversation_delete|chat_export\\\\.run|chat_usage\\\\.read|chat\\\\.turn_start|chat\\\\.turn_check|chat\\\\.turn_finish|chat\\\\.rate|chat\\\\.unrate|chat\\\\.source_read|chat\\\\.sources_describe|chat\\\\.tasks_list|chat\\\\.context_expand|chat\\\\.context_options|chat\\\\.answer|chat\\\\.tool|chat_proposal\\\\.accept|chat_proposal\\\\.discard|chat_edit\\\\.apply|chat_edit\\\\.undo|import\\\\.begin|import\\\\.record_note|import\\\\.finish|import\\\\.retry_request|import\\\\.retry_run|import\\\\.read|change_feed\\\\.connect|golden\\\\.list|golden\\\\.decide|eval\\\\.record|github_credential\\\\.set|github_credential\\\\.remove|github_settings\\\\.read|pull_request\\\\.link|pull_request\\\\.unlink|pull_request\\\\.list|github\\\\.sync|oauth_client\\\\.register|oauth_client\\\\.read|oauth_client\\\\.store|oauth_request\\\\.create|oauth_request\\\\.read|oauth_request\\\\.approve|oauth_request\\\\.deny|oauth_token\\\\.exchange|oauth_token\\\\.refresh|oauth_token\\\\.revoke|oauth_token\\\\.authenticate\"}[$__range])) * 0) / sum by (service, span_name) (increase(traces_spanmetrics_calls_total{service=~\"$service\", span_name=~\"space\\\\.create|folder\\\\.create|list\\\\.create|space\\\\.rename|folder\\\\.rename|list\\\\.rename|space\\\\.reorder|folder\\\\.move|list\\\\.move|tag\\\\.create|tag\\\\.update|tag\\\\.delete|tag\\\\.list|status\\\\.list|status\\\\.create|status\\\\.update|status\\\\.reorder|status\\\\.delete|status\\\\.replace|field\\\\.create|field\\\\.update|field\\\\.delete|field\\\\.list|task_tags\\\\.set|task_tags\\\\.list|task_fields\\\\.set|task_fields\\\\.list|task_links\\\\.list|task_links\\\\.add|task_links\\\\.remove|task_links\\\\.candidates|task_recurrence\\\\.get|task_recurrence\\\\.set|task_recurrence\\\\.spawn|reminder\\\\.create|reminder\\\\.list|reminder\\\\.delete|reminder\\\\.retry|reminder\\\\.dispatch|notification\\\\.list|notification\\\\.unread_count|notification\\\\.read|notification\\\\.read_all|notification\\\\.cleanup|comment\\\\.list|comment\\\\.create|comment\\\\.edit|comment\\\\.delete|favorite\\\\.list|favorite\\\\.set|favorite\\\\.unset|view\\\\.list|view\\\\.create|view\\\\.update|view\\\\.delete|view\\\\.save_origin|doc\\\\.create|doc\\\\.read|doc\\\\.list|doc\\\\.rename|doc_version\\\\.list|doc_version\\\\.read|doc_version\\\\.restore|doc_version\\\\.prune|doc\\\\.move|doc\\\\.restore|doc\\\\.list_archived|doc\\\\.archive|doc\\\\.delete|doc\\\\.restore_from_trash|doc\\\\.purge|doc\\\\.append|doc\\\\.edit|collab\\\\.authenticate|collab\\\\.load|collab\\\\.store|collab\\\\.apply_operation|checklist\\\\.create|checklist\\\\.rename|checklist\\\\.delete|checklist\\\\.list|checklist_item\\\\.add|checklist_item\\\\.update|checklist_item\\\\.delete|checklist_item\\\\.reorder|task\\\\.create|task\\\\.read|task\\\\.update|task\\\\.reorder|task\\\\.move|task\\\\.move_undo|task\\\\.bulk_update|task\\\\.bulk_update_undo|task\\\\.set_parent|task\\\\.list|task\\\\.archive|task\\\\.restore|task\\\\.list_archived|task\\\\.delete|task\\\\.restore_from_trash|task\\\\.purge|task\\\\.list_trash|trash\\\\.purge|task\\\\.subtasks|task\\\\.activity|hierarchy\\\\.read|hierarchy\\\\.list_statuses|hierarchy\\\\.list_ids_under_root|actors\\\\.list|my_work\\\\.read|search\\\\.lexical|auth\\\\.login|auth\\\\.logout|auth\\\\.change_password|auth\\\\.update_profile|auth\\\\.first_access|auth\\\\.login_identity|auth\\\\.throttle|mcp_token\\\\.create|mcp_token\\\\.list|mcp_token\\\\.revoke|mcp_token\\\\.authenticate|agent_session\\\\.create|agent_session\\\\.end|agent_session\\\\.extend|agent_session\\\\.list|agent_session\\\\.read|session\\\\.undo_preview|session\\\\.undo|mcp_tool\\\\.call|mcp_resource\\\\.read|backup_overview\\\\.read|backup_destination\\\\.update|backup_destination\\\\.read_for_ops|backup_sealing_key\\\\.read|backup_validation\\\\.request|backup_validation\\\\.take|backup_validation\\\\.record|backup_run\\\\.start|backup_run\\\\.finish|backup_lock\\\\.run|backup_ops_key\\\\.publish|backup_ops\\\\.heartbeat|backup_run\\\\.close_orphans|backup_run\\\\.discard_running|backup_state\\\\.read_for_ops|backup_snapshot\\\\.run|backup\\\\.run|backup\\\\.destination\\\\.check|backup\\\\.migrate|backup\\\\.restore_drill|backup\\\\.restore|ai\\\\.generate|ai\\\\.embed|ai_budget\\\\.reserve|ai_budget\\\\.settle|ai_budget\\\\.release|ai_usage\\\\.read|ai_policy\\\\.set|ai_policy\\\\.list|ai_policy\\\\.local_only_lists|ai_credential\\\\.set|ai_credential\\\\.remove|ai_app_models\\\\.set|ai_brain_ability\\\\.set|ai_settings\\\\.load|ai_context\\\\.task|ai_context\\\\.list|file\\\\.upload|file\\\\.open|file\\\\.discard|file\\\\.cleanup|attachment\\\\.list|attachment\\\\.add|attachment\\\\.remove|job\\\\.run|index\\\\.publish|index\\\\.sweep|plan\\\\.propose|plan\\\\.list|plan\\\\.get|plan\\\\.approve|plan\\\\.reject|search\\\\.hybrid|search\\\\.semantic|link\\\\.extract|link\\\\.sweep|graph\\\\.expand|extract\\\\.run|extract\\\\.file|backup\\\\.rotate_key|backup_ops_key\\\\.read|backup_ops_key\\\\.commit_rotation|chat\\\\.conversation_list|chat\\\\.conversation_create|chat\\\\.conversation_read|chat\\\\.conversation_rename|chat\\\\.conversation_delete|chat_export\\\\.run|chat_usage\\\\.read|chat\\\\.turn_start|chat\\\\.turn_check|chat\\\\.turn_finish|chat\\\\.rate|chat\\\\.unrate|chat\\\\.source_read|chat\\\\.sources_describe|chat\\\\.tasks_list|chat\\\\.context_expand|chat\\\\.context_options|chat\\\\.answer|chat\\\\.tool|chat_proposal\\\\.accept|chat_proposal\\\\.discard|chat_edit\\\\.apply|chat_edit\\\\.undo|import\\\\.begin|import\\\\.record_note|import\\\\.finish|import\\\\.retry_request|import\\\\.retry_run|import\\\\.read|change_feed\\\\.connect|golden\\\\.list|golden\\\\.decide|eval\\\\.record|github_credential\\\\.set|github_credential\\\\.remove|github_settings\\\\.read|pull_request\\\\.link|pull_request\\\\.unlink|pull_request\\\\.list|github\\\\.sync|oauth_client\\\\.register|oauth_client\\\\.read|oauth_client\\\\.store|oauth_request\\\\.create|oauth_request\\\\.read|oauth_request\\\\.approve|oauth_request\\\\.deny|oauth_token\\\\.exchange|oauth_token\\\\.refresh|oauth_token\\\\.revoke|oauth_token\\\\.authenticate\"}[$__range]))",
+          "format": "table",
+          "instant": true,
+          "legendFormat": "__auto",
+          "range": false,
+          "refId": "B"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "histogram_quantile(0.95, sum by (le, service, span_name) (rate(traces_spanmetrics_latency_bucket{service=~\"$service\", span_name=~\"space\\\\.create|folder\\\\.create|list\\\\.create|space\\\\.rename|folder\\\\.rename|list\\\\.rename|space\\\\.reorder|folder\\\\.move|list\\\\.move|tag\\\\.create|tag\\\\.update|tag\\\\.delete|tag\\\\.list|status\\\\.list|status\\\\.create|status\\\\.update|status\\\\.reorder|status\\\\.delete|status\\\\.replace|field\\\\.create|field\\\\.update|field\\\\.delete|field\\\\.list|task_tags\\\\.set|task_tags\\\\.list|task_fields\\\\.set|task_fields\\\\.list|task_links\\\\.list|task_links\\\\.add|task_links\\\\.remove|task_links\\\\.candidates|task_recurrence\\\\.get|task_recurrence\\\\.set|task_recurrence\\\\.spawn|reminder\\\\.create|reminder\\\\.list|reminder\\\\.delete|reminder\\\\.retry|reminder\\\\.dispatch|notification\\\\.list|notification\\\\.unread_count|notification\\\\.read|notification\\\\.read_all|notification\\\\.cleanup|comment\\\\.list|comment\\\\.create|comment\\\\.edit|comment\\\\.delete|favorite\\\\.list|favorite\\\\.set|favorite\\\\.unset|view\\\\.list|view\\\\.create|view\\\\.update|view\\\\.delete|view\\\\.save_origin|doc\\\\.create|doc\\\\.read|doc\\\\.list|doc\\\\.rename|doc_version\\\\.list|doc_version\\\\.read|doc_version\\\\.restore|doc_version\\\\.prune|doc\\\\.move|doc\\\\.restore|doc\\\\.list_archived|doc\\\\.archive|doc\\\\.delete|doc\\\\.restore_from_trash|doc\\\\.purge|doc\\\\.append|doc\\\\.edit|collab\\\\.authenticate|collab\\\\.load|collab\\\\.store|collab\\\\.apply_operation|checklist\\\\.create|checklist\\\\.rename|checklist\\\\.delete|checklist\\\\.list|checklist_item\\\\.add|checklist_item\\\\.update|checklist_item\\\\.delete|checklist_item\\\\.reorder|task\\\\.create|task\\\\.read|task\\\\.update|task\\\\.reorder|task\\\\.move|task\\\\.move_undo|task\\\\.bulk_update|task\\\\.bulk_update_undo|task\\\\.set_parent|task\\\\.list|task\\\\.archive|task\\\\.restore|task\\\\.list_archived|task\\\\.delete|task\\\\.restore_from_trash|task\\\\.purge|task\\\\.list_trash|trash\\\\.purge|task\\\\.subtasks|task\\\\.activity|hierarchy\\\\.read|hierarchy\\\\.list_statuses|hierarchy\\\\.list_ids_under_root|actors\\\\.list|my_work\\\\.read|search\\\\.lexical|auth\\\\.login|auth\\\\.logout|auth\\\\.change_password|auth\\\\.update_profile|auth\\\\.first_access|auth\\\\.login_identity|auth\\\\.throttle|mcp_token\\\\.create|mcp_token\\\\.list|mcp_token\\\\.revoke|mcp_token\\\\.authenticate|agent_session\\\\.create|agent_session\\\\.end|agent_session\\\\.extend|agent_session\\\\.list|agent_session\\\\.read|session\\\\.undo_preview|session\\\\.undo|mcp_tool\\\\.call|mcp_resource\\\\.read|backup_overview\\\\.read|backup_destination\\\\.update|backup_destination\\\\.read_for_ops|backup_sealing_key\\\\.read|backup_validation\\\\.request|backup_validation\\\\.take|backup_validation\\\\.record|backup_run\\\\.start|backup_run\\\\.finish|backup_lock\\\\.run|backup_ops_key\\\\.publish|backup_ops\\\\.heartbeat|backup_run\\\\.close_orphans|backup_run\\\\.discard_running|backup_state\\\\.read_for_ops|backup_snapshot\\\\.run|backup\\\\.run|backup\\\\.destination\\\\.check|backup\\\\.migrate|backup\\\\.restore_drill|backup\\\\.restore|ai\\\\.generate|ai\\\\.embed|ai_budget\\\\.reserve|ai_budget\\\\.settle|ai_budget\\\\.release|ai_usage\\\\.read|ai_policy\\\\.set|ai_policy\\\\.list|ai_policy\\\\.local_only_lists|ai_credential\\\\.set|ai_credential\\\\.remove|ai_app_models\\\\.set|ai_brain_ability\\\\.set|ai_settings\\\\.load|ai_context\\\\.task|ai_context\\\\.list|file\\\\.upload|file\\\\.open|file\\\\.discard|file\\\\.cleanup|attachment\\\\.list|attachment\\\\.add|attachment\\\\.remove|job\\\\.run|index\\\\.publish|index\\\\.sweep|plan\\\\.propose|plan\\\\.list|plan\\\\.get|plan\\\\.approve|plan\\\\.reject|search\\\\.hybrid|search\\\\.semantic|link\\\\.extract|link\\\\.sweep|graph\\\\.expand|extract\\\\.run|extract\\\\.file|backup\\\\.rotate_key|backup_ops_key\\\\.read|backup_ops_key\\\\.commit_rotation|chat\\\\.conversation_list|chat\\\\.conversation_create|chat\\\\.conversation_read|chat\\\\.conversation_rename|chat\\\\.conversation_delete|chat_export\\\\.run|chat_usage\\\\.read|chat\\\\.turn_start|chat\\\\.turn_check|chat\\\\.turn_finish|chat\\\\.rate|chat\\\\.unrate|chat\\\\.source_read|chat\\\\.sources_describe|chat\\\\.tasks_list|chat\\\\.context_expand|chat\\\\.context_options|chat\\\\.answer|chat\\\\.tool|chat_proposal\\\\.accept|chat_proposal\\\\.discard|chat_edit\\\\.apply|chat_edit\\\\.undo|import\\\\.begin|import\\\\.record_note|import\\\\.finish|import\\\\.retry_request|import\\\\.retry_run|import\\\\.read|change_feed\\\\.connect|golden\\\\.list|golden\\\\.decide|eval\\\\.record|github_credential\\\\.set|github_credential\\\\.remove|github_settings\\\\.read|pull_request\\\\.link|pull_request\\\\.unlink|pull_request\\\\.list|github\\\\.sync|oauth_client\\\\.register|oauth_client\\\\.read|oauth_client\\\\.store|oauth_request\\\\.create|oauth_request\\\\.read|oauth_request\\\\.approve|oauth_request\\\\.deny|oauth_token\\\\.exchange|oauth_token\\\\.refresh|oauth_token\\\\.revoke|oauth_token\\\\.authenticate\"}[$__range])))",
+          "format": "table",
+          "instant": true,
+          "legendFormat": "__auto",
+          "range": false,
+          "refId": "C"
+        }
+      ],
+      "title": "Operations in the interval",
+      "transformations": [
+        {
+          "id": "merge",
+          "options": {}
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true
+            },
+            "indexByName": {
+              "Value #A": 2,
+              "Value #B": 3,
+              "Value #C": 4,
+              "service": 0,
+              "span_name": 1
+            },
+            "renameByName": {
+              "Value #A": "Calls",
+              "Value #B": "With errors",
+              "Value #C": "p95",
+              "service": "Service",
+              "span_name": "Operation"
+            }
+          }
+        }
+      ],
+      "transparent": false,
+      "type": "table"
+    },
+    {
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 15
+      },
+      "id": 3,
+      "panels": [],
+      "title": "Trend",
+      "type": "row"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "description": "Calls per second of the 10 most used core operations.",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "fillOpacity": 10,
+            "lineWidth": 2,
+            "spanNulls": false,
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "noValue": "No data",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "blue",
+                "value": null
+              }
+            ]
+          },
+          "unit": "ops"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 12,
+        "x": 0,
+        "y": 16
+      },
+      "id": 4,
+      "options": {
+        "legend": {
+          "calcs": [
+            "mean",
+            "max"
+          ],
+          "displayMode": "table",
+          "placement": "right",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "topk(10, sum by (service, span_name) (rate(traces_spanmetrics_calls_total{service=~\"$service\", span_name=~\"space\\\\.create|folder\\\\.create|list\\\\.create|space\\\\.rename|folder\\\\.rename|list\\\\.rename|space\\\\.reorder|folder\\\\.move|list\\\\.move|tag\\\\.create|tag\\\\.update|tag\\\\.delete|tag\\\\.list|status\\\\.list|status\\\\.create|status\\\\.update|status\\\\.reorder|status\\\\.delete|status\\\\.replace|field\\\\.create|field\\\\.update|field\\\\.delete|field\\\\.list|task_tags\\\\.set|task_tags\\\\.list|task_fields\\\\.set|task_fields\\\\.list|task_links\\\\.list|task_links\\\\.add|task_links\\\\.remove|task_links\\\\.candidates|task_recurrence\\\\.get|task_recurrence\\\\.set|task_recurrence\\\\.spawn|reminder\\\\.create|reminder\\\\.list|reminder\\\\.delete|reminder\\\\.retry|reminder\\\\.dispatch|notification\\\\.list|notification\\\\.unread_count|notification\\\\.read|notification\\\\.read_all|notification\\\\.cleanup|comment\\\\.list|comment\\\\.create|comment\\\\.edit|comment\\\\.delete|favorite\\\\.list|favorite\\\\.set|favorite\\\\.unset|view\\\\.list|view\\\\.create|view\\\\.update|view\\\\.delete|view\\\\.save_origin|doc\\\\.create|doc\\\\.read|doc\\\\.list|doc\\\\.rename|doc_version\\\\.list|doc_version\\\\.read|doc_version\\\\.restore|doc_version\\\\.prune|doc\\\\.move|doc\\\\.restore|doc\\\\.list_archived|doc\\\\.archive|doc\\\\.delete|doc\\\\.restore_from_trash|doc\\\\.purge|doc\\\\.append|doc\\\\.edit|collab\\\\.authenticate|collab\\\\.load|collab\\\\.store|collab\\\\.apply_operation|checklist\\\\.create|checklist\\\\.rename|checklist\\\\.delete|checklist\\\\.list|checklist_item\\\\.add|checklist_item\\\\.update|checklist_item\\\\.delete|checklist_item\\\\.reorder|task\\\\.create|task\\\\.read|task\\\\.update|task\\\\.reorder|task\\\\.move|task\\\\.move_undo|task\\\\.bulk_update|task\\\\.bulk_update_undo|task\\\\.set_parent|task\\\\.list|task\\\\.archive|task\\\\.restore|task\\\\.list_archived|task\\\\.delete|task\\\\.restore_from_trash|task\\\\.purge|task\\\\.list_trash|trash\\\\.purge|task\\\\.subtasks|task\\\\.activity|hierarchy\\\\.read|hierarchy\\\\.list_statuses|hierarchy\\\\.list_ids_under_root|actors\\\\.list|my_work\\\\.read|search\\\\.lexical|auth\\\\.login|auth\\\\.logout|auth\\\\.change_password|auth\\\\.update_profile|auth\\\\.first_access|auth\\\\.login_identity|auth\\\\.throttle|mcp_token\\\\.create|mcp_token\\\\.list|mcp_token\\\\.revoke|mcp_token\\\\.authenticate|agent_session\\\\.create|agent_session\\\\.end|agent_session\\\\.extend|agent_session\\\\.list|agent_session\\\\.read|session\\\\.undo_preview|session\\\\.undo|mcp_tool\\\\.call|mcp_resource\\\\.read|backup_overview\\\\.read|backup_destination\\\\.update|backup_destination\\\\.read_for_ops|backup_sealing_key\\\\.read|backup_validation\\\\.request|backup_validation\\\\.take|backup_validation\\\\.record|backup_run\\\\.start|backup_run\\\\.finish|backup_lock\\\\.run|backup_ops_key\\\\.publish|backup_ops\\\\.heartbeat|backup_run\\\\.close_orphans|backup_run\\\\.discard_running|backup_state\\\\.read_for_ops|backup_snapshot\\\\.run|backup\\\\.run|backup\\\\.destination\\\\.check|backup\\\\.migrate|backup\\\\.restore_drill|backup\\\\.restore|ai\\\\.generate|ai\\\\.embed|ai_budget\\\\.reserve|ai_budget\\\\.settle|ai_budget\\\\.release|ai_usage\\\\.read|ai_policy\\\\.set|ai_policy\\\\.list|ai_policy\\\\.local_only_lists|ai_credential\\\\.set|ai_credential\\\\.remove|ai_app_models\\\\.set|ai_brain_ability\\\\.set|ai_settings\\\\.load|ai_context\\\\.task|ai_context\\\\.list|file\\\\.upload|file\\\\.open|file\\\\.discard|file\\\\.cleanup|attachment\\\\.list|attachment\\\\.add|attachment\\\\.remove|job\\\\.run|index\\\\.publish|index\\\\.sweep|plan\\\\.propose|plan\\\\.list|plan\\\\.get|plan\\\\.approve|plan\\\\.reject|search\\\\.hybrid|search\\\\.semantic|link\\\\.extract|link\\\\.sweep|graph\\\\.expand|extract\\\\.run|extract\\\\.file|backup\\\\.rotate_key|backup_ops_key\\\\.read|backup_ops_key\\\\.commit_rotation|chat\\\\.conversation_list|chat\\\\.conversation_create|chat\\\\.conversation_read|chat\\\\.conversation_rename|chat\\\\.conversation_delete|chat_export\\\\.run|chat_usage\\\\.read|chat\\\\.turn_start|chat\\\\.turn_check|chat\\\\.turn_finish|chat\\\\.rate|chat\\\\.unrate|chat\\\\.source_read|chat\\\\.sources_describe|chat\\\\.tasks_list|chat\\\\.context_expand|chat\\\\.context_options|chat\\\\.answer|chat\\\\.tool|chat_proposal\\\\.accept|chat_proposal\\\\.discard|chat_edit\\\\.apply|chat_edit\\\\.undo|import\\\\.begin|import\\\\.record_note|import\\\\.finish|import\\\\.retry_request|import\\\\.retry_run|import\\\\.read|change_feed\\\\.connect|golden\\\\.list|golden\\\\.decide|eval\\\\.record|github_credential\\\\.set|github_credential\\\\.remove|github_settings\\\\.read|pull_request\\\\.link|pull_request\\\\.unlink|pull_request\\\\.list|github\\\\.sync|oauth_client\\\\.register|oauth_client\\\\.read|oauth_client\\\\.store|oauth_request\\\\.create|oauth_request\\\\.read|oauth_request\\\\.approve|oauth_request\\\\.deny|oauth_token\\\\.exchange|oauth_token\\\\.refresh|oauth_token\\\\.revoke|oauth_token\\\\.authenticate\"}[$__rate_interval])))",
+          "legendFormat": "{{span_name}}",
+          "refId": "A"
+        }
+      ],
+      "title": "The 10 most called operations",
+      "transparent": false,
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "description": "95% of the calls of each operation finished within this time; the 10 slowest.",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "fillOpacity": 10,
+            "lineWidth": 2,
+            "spanNulls": false,
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "noValue": "No data",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "blue",
+                "value": null
+              }
+            ]
+          },
+          "unit": "s"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 12,
+        "x": 12,
+        "y": 16
+      },
+      "id": 5,
+      "options": {
+        "legend": {
+          "calcs": [
+            "mean",
+            "max"
+          ],
+          "displayMode": "table",
+          "placement": "right",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "exemplar": true,
+          "expr": "topk(10, histogram_quantile(0.95, sum by (le, span_name) (rate(traces_spanmetrics_latency_bucket{service=~\"$service\", span_name=~\"space\\\\.create|folder\\\\.create|list\\\\.create|space\\\\.rename|folder\\\\.rename|list\\\\.rename|space\\\\.reorder|folder\\\\.move|list\\\\.move|tag\\\\.create|tag\\\\.update|tag\\\\.delete|tag\\\\.list|status\\\\.list|status\\\\.create|status\\\\.update|status\\\\.reorder|status\\\\.delete|status\\\\.replace|field\\\\.create|field\\\\.update|field\\\\.delete|field\\\\.list|task_tags\\\\.set|task_tags\\\\.list|task_fields\\\\.set|task_fields\\\\.list|task_links\\\\.list|task_links\\\\.add|task_links\\\\.remove|task_links\\\\.candidates|task_recurrence\\\\.get|task_recurrence\\\\.set|task_recurrence\\\\.spawn|reminder\\\\.create|reminder\\\\.list|reminder\\\\.delete|reminder\\\\.retry|reminder\\\\.dispatch|notification\\\\.list|notification\\\\.unread_count|notification\\\\.read|notification\\\\.read_all|notification\\\\.cleanup|comment\\\\.list|comment\\\\.create|comment\\\\.edit|comment\\\\.delete|favorite\\\\.list|favorite\\\\.set|favorite\\\\.unset|view\\\\.list|view\\\\.create|view\\\\.update|view\\\\.delete|view\\\\.save_origin|doc\\\\.create|doc\\\\.read|doc\\\\.list|doc\\\\.rename|doc_version\\\\.list|doc_version\\\\.read|doc_version\\\\.restore|doc_version\\\\.prune|doc\\\\.move|doc\\\\.restore|doc\\\\.list_archived|doc\\\\.archive|doc\\\\.delete|doc\\\\.restore_from_trash|doc\\\\.purge|doc\\\\.append|doc\\\\.edit|collab\\\\.authenticate|collab\\\\.load|collab\\\\.store|collab\\\\.apply_operation|checklist\\\\.create|checklist\\\\.rename|checklist\\\\.delete|checklist\\\\.list|checklist_item\\\\.add|checklist_item\\\\.update|checklist_item\\\\.delete|checklist_item\\\\.reorder|task\\\\.create|task\\\\.read|task\\\\.update|task\\\\.reorder|task\\\\.move|task\\\\.move_undo|task\\\\.bulk_update|task\\\\.bulk_update_undo|task\\\\.set_parent|task\\\\.list|task\\\\.archive|task\\\\.restore|task\\\\.list_archived|task\\\\.delete|task\\\\.restore_from_trash|task\\\\.purge|task\\\\.list_trash|trash\\\\.purge|task\\\\.subtasks|task\\\\.activity|hierarchy\\\\.read|hierarchy\\\\.list_statuses|hierarchy\\\\.list_ids_under_root|actors\\\\.list|my_work\\\\.read|search\\\\.lexical|auth\\\\.login|auth\\\\.logout|auth\\\\.change_password|auth\\\\.update_profile|auth\\\\.first_access|auth\\\\.login_identity|auth\\\\.throttle|mcp_token\\\\.create|mcp_token\\\\.list|mcp_token\\\\.revoke|mcp_token\\\\.authenticate|agent_session\\\\.create|agent_session\\\\.end|agent_session\\\\.extend|agent_session\\\\.list|agent_session\\\\.read|session\\\\.undo_preview|session\\\\.undo|mcp_tool\\\\.call|mcp_resource\\\\.read|backup_overview\\\\.read|backup_destination\\\\.update|backup_destination\\\\.read_for_ops|backup_sealing_key\\\\.read|backup_validation\\\\.request|backup_validation\\\\.take|backup_validation\\\\.record|backup_run\\\\.start|backup_run\\\\.finish|backup_lock\\\\.run|backup_ops_key\\\\.publish|backup_ops\\\\.heartbeat|backup_run\\\\.close_orphans|backup_run\\\\.discard_running|backup_state\\\\.read_for_ops|backup_snapshot\\\\.run|backup\\\\.run|backup\\\\.destination\\\\.check|backup\\\\.migrate|backup\\\\.restore_drill|backup\\\\.restore|ai\\\\.generate|ai\\\\.embed|ai_budget\\\\.reserve|ai_budget\\\\.settle|ai_budget\\\\.release|ai_usage\\\\.read|ai_policy\\\\.set|ai_policy\\\\.list|ai_policy\\\\.local_only_lists|ai_credential\\\\.set|ai_credential\\\\.remove|ai_app_models\\\\.set|ai_brain_ability\\\\.set|ai_settings\\\\.load|ai_context\\\\.task|ai_context\\\\.list|file\\\\.upload|file\\\\.open|file\\\\.discard|file\\\\.cleanup|attachment\\\\.list|attachment\\\\.add|attachment\\\\.remove|job\\\\.run|index\\\\.publish|index\\\\.sweep|plan\\\\.propose|plan\\\\.list|plan\\\\.get|plan\\\\.approve|plan\\\\.reject|search\\\\.hybrid|search\\\\.semantic|link\\\\.extract|link\\\\.sweep|graph\\\\.expand|extract\\\\.run|extract\\\\.file|backup\\\\.rotate_key|backup_ops_key\\\\.read|backup_ops_key\\\\.commit_rotation|chat\\\\.conversation_list|chat\\\\.conversation_create|chat\\\\.conversation_read|chat\\\\.conversation_rename|chat\\\\.conversation_delete|chat_export\\\\.run|chat_usage\\\\.read|chat\\\\.turn_start|chat\\\\.turn_check|chat\\\\.turn_finish|chat\\\\.rate|chat\\\\.unrate|chat\\\\.source_read|chat\\\\.sources_describe|chat\\\\.tasks_list|chat\\\\.context_expand|chat\\\\.context_options|chat\\\\.answer|chat\\\\.tool|chat_proposal\\\\.accept|chat_proposal\\\\.discard|chat_edit\\\\.apply|chat_edit\\\\.undo|import\\\\.begin|import\\\\.record_note|import\\\\.finish|import\\\\.retry_request|import\\\\.retry_run|import\\\\.read|change_feed\\\\.connect|golden\\\\.list|golden\\\\.decide|eval\\\\.record|github_credential\\\\.set|github_credential\\\\.remove|github_settings\\\\.read|pull_request\\\\.link|pull_request\\\\.unlink|pull_request\\\\.list|github\\\\.sync|oauth_client\\\\.register|oauth_client\\\\.read|oauth_client\\\\.store|oauth_request\\\\.create|oauth_request\\\\.read|oauth_request\\\\.approve|oauth_request\\\\.deny|oauth_token\\\\.exchange|oauth_token\\\\.refresh|oauth_token\\\\.revoke|oauth_token\\\\.authenticate\"}[$__rate_interval]))))",
+          "legendFormat": "{{span_name}}",
+          "refId": "A"
+        }
+      ],
+      "title": "The 10 slowest operations (p95)",
+      "transparent": false,
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "description": "Calls with an error per second, by operation. Only the ones that failed appear.",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "fillOpacity": 10,
+            "lineWidth": 2,
+            "spanNulls": false,
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "links": [
+            {
+              "asDropdown": false,
+              "icon": "",
+              "includeVars": false,
+              "keepTime": false,
+              "placement": "inControlsMenu",
+              "tags": [],
+              "targetBlank": false,
+              "title": "See the traces of this operation",
+              "tooltip": "",
+              "type": "link",
+              "url": "/explore?schemaVersion=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22tempo%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22tempo%22%2C%22uid%22%3A%22tempo%22%7D%2C%22queryType%22%3A%22traceql%22%2C%22query%22%3A%22%7Bname%3D%5C%22${__data.fields.Operation}%5C%22%7D%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D"
+            }
+          ],
+          "noValue": "No error",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "blue",
+                "value": null
+              }
+            ]
+          },
+          "unit": "ops"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 24,
+        "x": 0,
+        "y": 25
+      },
+      "id": 6,
+      "options": {
+        "legend": {
+          "calcs": [],
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum by (service, span_name) (rate(traces_spanmetrics_calls_total{service=~\"$service\", span_name=~\"space\\\\.create|folder\\\\.create|list\\\\.create|space\\\\.rename|folder\\\\.rename|list\\\\.rename|space\\\\.reorder|folder\\\\.move|list\\\\.move|tag\\\\.create|tag\\\\.update|tag\\\\.delete|tag\\\\.list|status\\\\.list|status\\\\.create|status\\\\.update|status\\\\.reorder|status\\\\.delete|status\\\\.replace|field\\\\.create|field\\\\.update|field\\\\.delete|field\\\\.list|task_tags\\\\.set|task_tags\\\\.list|task_fields\\\\.set|task_fields\\\\.list|task_links\\\\.list|task_links\\\\.add|task_links\\\\.remove|task_links\\\\.candidates|task_recurrence\\\\.get|task_recurrence\\\\.set|task_recurrence\\\\.spawn|reminder\\\\.create|reminder\\\\.list|reminder\\\\.delete|reminder\\\\.retry|reminder\\\\.dispatch|notification\\\\.list|notification\\\\.unread_count|notification\\\\.read|notification\\\\.read_all|notification\\\\.cleanup|comment\\\\.list|comment\\\\.create|comment\\\\.edit|comment\\\\.delete|favorite\\\\.list|favorite\\\\.set|favorite\\\\.unset|view\\\\.list|view\\\\.create|view\\\\.update|view\\\\.delete|view\\\\.save_origin|doc\\\\.create|doc\\\\.read|doc\\\\.list|doc\\\\.rename|doc_version\\\\.list|doc_version\\\\.read|doc_version\\\\.restore|doc_version\\\\.prune|doc\\\\.move|doc\\\\.restore|doc\\\\.list_archived|doc\\\\.archive|doc\\\\.delete|doc\\\\.restore_from_trash|doc\\\\.purge|doc\\\\.append|doc\\\\.edit|collab\\\\.authenticate|collab\\\\.load|collab\\\\.store|collab\\\\.apply_operation|checklist\\\\.create|checklist\\\\.rename|checklist\\\\.delete|checklist\\\\.list|checklist_item\\\\.add|checklist_item\\\\.update|checklist_item\\\\.delete|checklist_item\\\\.reorder|task\\\\.create|task\\\\.read|task\\\\.update|task\\\\.reorder|task\\\\.move|task\\\\.move_undo|task\\\\.bulk_update|task\\\\.bulk_update_undo|task\\\\.set_parent|task\\\\.list|task\\\\.archive|task\\\\.restore|task\\\\.list_archived|task\\\\.delete|task\\\\.restore_from_trash|task\\\\.purge|task\\\\.list_trash|trash\\\\.purge|task\\\\.subtasks|task\\\\.activity|hierarchy\\\\.read|hierarchy\\\\.list_statuses|hierarchy\\\\.list_ids_under_root|actors\\\\.list|my_work\\\\.read|search\\\\.lexical|auth\\\\.login|auth\\\\.logout|auth\\\\.change_password|auth\\\\.update_profile|auth\\\\.first_access|auth\\\\.login_identity|auth\\\\.throttle|mcp_token\\\\.create|mcp_token\\\\.list|mcp_token\\\\.revoke|mcp_token\\\\.authenticate|agent_session\\\\.create|agent_session\\\\.end|agent_session\\\\.extend|agent_session\\\\.list|agent_session\\\\.read|session\\\\.undo_preview|session\\\\.undo|mcp_tool\\\\.call|mcp_resource\\\\.read|backup_overview\\\\.read|backup_destination\\\\.update|backup_destination\\\\.read_for_ops|backup_sealing_key\\\\.read|backup_validation\\\\.request|backup_validation\\\\.take|backup_validation\\\\.record|backup_run\\\\.start|backup_run\\\\.finish|backup_lock\\\\.run|backup_ops_key\\\\.publish|backup_ops\\\\.heartbeat|backup_run\\\\.close_orphans|backup_run\\\\.discard_running|backup_state\\\\.read_for_ops|backup_snapshot\\\\.run|backup\\\\.run|backup\\\\.destination\\\\.check|backup\\\\.migrate|backup\\\\.restore_drill|backup\\\\.restore|ai\\\\.generate|ai\\\\.embed|ai_budget\\\\.reserve|ai_budget\\\\.settle|ai_budget\\\\.release|ai_usage\\\\.read|ai_policy\\\\.set|ai_policy\\\\.list|ai_policy\\\\.local_only_lists|ai_credential\\\\.set|ai_credential\\\\.remove|ai_app_models\\\\.set|ai_brain_ability\\\\.set|ai_settings\\\\.load|ai_context\\\\.task|ai_context\\\\.list|file\\\\.upload|file\\\\.open|file\\\\.discard|file\\\\.cleanup|attachment\\\\.list|attachment\\\\.add|attachment\\\\.remove|job\\\\.run|index\\\\.publish|index\\\\.sweep|plan\\\\.propose|plan\\\\.list|plan\\\\.get|plan\\\\.approve|plan\\\\.reject|search\\\\.hybrid|search\\\\.semantic|link\\\\.extract|link\\\\.sweep|graph\\\\.expand|extract\\\\.run|extract\\\\.file|backup\\\\.rotate_key|backup_ops_key\\\\.read|backup_ops_key\\\\.commit_rotation|chat\\\\.conversation_list|chat\\\\.conversation_create|chat\\\\.conversation_read|chat\\\\.conversation_rename|chat\\\\.conversation_delete|chat_export\\\\.run|chat_usage\\\\.read|chat\\\\.turn_start|chat\\\\.turn_check|chat\\\\.turn_finish|chat\\\\.rate|chat\\\\.unrate|chat\\\\.source_read|chat\\\\.sources_describe|chat\\\\.tasks_list|chat\\\\.context_expand|chat\\\\.context_options|chat\\\\.answer|chat\\\\.tool|chat_proposal\\\\.accept|chat_proposal\\\\.discard|chat_edit\\\\.apply|chat_edit\\\\.undo|import\\\\.begin|import\\\\.record_note|import\\\\.finish|import\\\\.retry_request|import\\\\.retry_run|import\\\\.read|change_feed\\\\.connect|golden\\\\.list|golden\\\\.decide|eval\\\\.record|github_credential\\\\.set|github_credential\\\\.remove|github_settings\\\\.read|pull_request\\\\.link|pull_request\\\\.unlink|pull_request\\\\.list|github\\\\.sync|oauth_client\\\\.register|oauth_client\\\\.read|oauth_client\\\\.store|oauth_request\\\\.create|oauth_request\\\\.read|oauth_request\\\\.approve|oauth_request\\\\.deny|oauth_token\\\\.exchange|oauth_token\\\\.refresh|oauth_token\\\\.revoke|oauth_token\\\\.authenticate\", status_code=\"STATUS_CODE_ERROR\"}[$__rate_interval]))",
+          "legendFormat": "{{service}} · {{span_name}}",
+          "refId": "A"
+        }
+      ],
+      "title": "Errors by operation",
+      "transparent": false,
+      "type": "timeseries"
+    },
+    {
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 33
+      },
+      "id": 7,
+      "panels": [],
+      "title": "Service map",
+      "type": "row"
+    },
+    {
+      "datasource": {
+        "type": "tempo",
+        "uid": "tempo"
+      },
+      "description": "Who calls whom (browser, API, worker, collab, ops, Postgres), with the rate and the error share on each link, from the Tempo service graph.",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "reqps"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 12,
+        "w": 24,
+        "x": 0,
+        "y": 34
+      },
+      "id": 8,
+      "links": [],
+      "options": {},
+      "targets": [
+        {
+          "datasource": {
+            "type": "tempo",
+            "uid": "tempo"
+          },
+          "filters": [],
+          "query": "",
+          "queryType": "serviceMap",
+          "refId": "A"
+        }
+      ],
+      "title": "Service map",
+      "transparent": false,
+      "type": "nodeGraph"
+    }
+  ],
+  "refresh": "1m",
+  "schemaVersion": 42,
+  "tags": [
+    "physalis"
+  ],
+  "templating": {
+    "list": [
+      {
+        "allValue": ".*",
+        "allowCustomValue": true,
+        "auto": false,
+        "auto_count": 30,
+        "auto_min": "10s",
+        "current": {
+          "text": "All",
+          "value": "$__all"
+        },
+        "datasource": {
+          "type": "prometheus",
+          "uid": "prometheus"
+        },
+        "description": "dev or production: the deployment.environment.name of the services.",
+        "includeAll": true,
+        "label": "Environment",
+        "multi": false,
+        "name": "environment",
+        "query": "label_values(process_memory_usage_bytes, deployment_environment_name)",
+        "refresh": 2,
+        "skipUrlSync": false,
+        "sort": 1,
+        "type": "query"
+      },
+      {
+        "allValue": ".*",
+        "allowCustomValue": true,
+        "auto": false,
+        "auto_count": 30,
+        "auto_min": "10s",
+        "current": {
+          "text": [
+            "All"
+          ],
+          "value": [
+            "$__all"
+          ]
+        },
+        "datasource": {
+          "type": "prometheus",
+          "uid": "prometheus"
+        },
+        "description": "The services that send telemetry: api, worker, collab and ops.",
+        "includeAll": true,
+        "label": "Service",
+        "multi": true,
+        "name": "service",
+        "query": "label_values(process_memory_usage_bytes{deployment_environment_name=~\"$environment\"}, service_name)",
+        "refresh": 2,
+        "skipUrlSync": false,
+        "sort": 1,
+        "type": "query"
+      }
+    ]
+  },
+  "time": {
+    "from": "now-6h",
+    "to": "now"
+  },
+  "timepicker": {
+    "hidden": false,
+    "refresh_intervals": [
+      "30s",
+      "1m",
+      "5m",
+      "15m",
+      "1h"
+    ]
+  },
+  "timezone": "browser",
+  "title": "Core operations",
+  "uid": "physalis-operations"
+}

@@ -1,0 +1,31 @@
+{
+  "name": "@physalis/testing",
+  "version": "0.0.0",
+  "private": true,
+  "license": "Apache-2.0",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./github": "./src/github/index.ts",
+    "./oidc": "./src/oidc/index.ts",
+    "./throwaway": "./src/throwaway.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --project tsconfig.json",
+    "lint": "eslint src --max-warnings 0"
+  },
+  "dependencies": {
+    "@physalis/contracts": "workspace:*",
+    "@physalis/core": "workspace:*",
+    "@physalis/db": "workspace:*",
+    "@testcontainers/postgresql": "12.2.1",
+    "aws4fetch": "1.0.20",
+    "drizzle-orm": "0.45.4",
+    "jose": "6.2.15",
+    "pg": "8.23.1",
+    "testcontainers": "12.2.1"
+  },
+  "devDependencies": {
+    "@types/pg": "8.23.1"
+  }
+}

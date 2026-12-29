@@ -1,0 +1,36 @@
+export const METRIC_ATTRIBUTES = {
+  httpRoute: 'http.route',
+  httpRequestMethod: 'http.request.method',
+  httpResponseStatusCode: 'http.response.status_code',
+  serverAddress: 'server.address',
+  serverPort: 'server.port',
+  urlScheme: 'url.scheme',
+  networkProtocolVersion: 'network.protocol.version',
+  errorType: 'error.type',
+  dbSystemName: 'db.system.name',
+  dbNamespace: 'db.namespace',
+  dbOperationName: 'db.operation.name',
+  dbClientConnectionState: 'db.client.connection.state',
+  genAiOperationName: 'gen_ai.operation.name',
+  genAiProviderName: 'gen_ai.provider.name',
+  genAiRequestModel: 'gen_ai.request.model',
+  genAiTokenType: 'gen_ai.token.type',
+  nodejsEventloopState: 'nodejs.eventloop.state',
+  v8jsGcType: 'v8js.gc.type',
+  v8jsHeapSpaceName: 'v8js.heap.space.name',
+  v8jsResourceType: 'v8js.resource.type',
+  feature: 'physalis.feature',
+  outcome: 'physalis.outcome',
+  providerKind: 'physalis.provider.kind',
+  tool: 'physalis.tool',
+  searchDegraded: 'physalis.search.degraded',
+  authMethod: 'physalis.auth.method',
+  queue: 'physalis.queue',
+  queueState: 'physalis.queue.state',
+  trigger: 'physalis.trigger',
+  budgetPeriod: 'physalis.budget.period',
+} as const;
+
+export type MetricAttributeKey = (typeof METRIC_ATTRIBUTES)[keyof typeof METRIC_ATTRIBUTES];
+
+export const ALLOWED_METRIC_ATTRIBUTES: ReadonlySet<string> = new Set(Object.values(METRIC_ATTRIBUTES));

@@ -1,0 +1,290 @@
+{
+  "version": 1,
+  "lists": [
+    { "key": "ops", "name": "Operations" },
+    { "key": "product", "name": "Product" }
+  ],
+  "items": [
+    {
+      "key": "t-backup-new",
+      "kind": "task",
+      "list": "ops",
+      "title": "Set up daily backup to S3 storage",
+      "body": "The database backup now runs every day at 3 am and writes to the bucket of the new account. Replaces the weekly tape routine."
+    },
+    {
+      "key": "t-backup-old",
+      "kind": "task",
+      "list": "ops",
+      "title": "Weekly tape backup routine",
+      "body": "Database backup every Friday on magnetic tape. Obsolete: replaced by the daily backup on S3.",
+      "status": "closed"
+    },
+    {
+      "key": "t-renew-certificate",
+      "kind": "task",
+      "list": "ops",
+      "title": "Renew the TLS certificate of the site",
+      "body": "The HTTPS certificate of the main domain expires in March. Use the usual free authority."
+    },
+    {
+      "key": "t-printer",
+      "kind": "task",
+      "list": "ops",
+      "title": "Replace the toner of the office printer",
+      "body": "The printer on the second floor is out of black toner.",
+      "status": "closed"
+    },
+    {
+      "key": "t-cleaning-supplier",
+      "kind": "task",
+      "list": "ops",
+      "title": "Renew the contract with the cleaning supplier",
+      "body": "The annual contract of the cleaning company expires on 06/30. Negotiate a raise of at most 5%."
+    },
+    {
+      "key": "t-vpn",
+      "kind": "task",
+      "list": "ops",
+      "title": "Grant VPN access to the support team",
+      "body": "Create accounts on the private network for four people from support."
+    },
+    {
+      "key": "t-notebook",
+      "kind": "task",
+      "list": "ops",
+      "title": "Buy notebooks for the interns",
+      "body": "Three portable computers (laptops) with 16 GB of memory for the internship program."
+    },
+    {
+      "key": "t-billing",
+      "kind": "task",
+      "list": "ops",
+      "title": "Migrate billing to the new system",
+      "body": "Move the tax invoices and the charges from the old system (Easy Invoice) to the new ERP by the end of the quarter."
+    },
+    {
+      "key": "t-ops-meeting",
+      "kind": "task",
+      "list": "ops",
+      "title": "Quarterly planning meeting for operations",
+      "body": "Agenda: infrastructure budget, contracts and duty roster."
+    },
+    {
+      "key": "t-duty",
+      "kind": "task",
+      "list": "ops",
+      "title": "Build the year-end duty roster",
+      "body": "Define who stays on standby between 12/24 and 01/02."
+    },
+    {
+      "key": "t-wifi",
+      "kind": "task",
+      "list": "ops",
+      "title": "Extend the Wi-Fi signal in the room for meetings",
+      "body": "Install a repeater: the wireless network drops during video calls."
+    },
+    {
+      "key": "t-infra-budget",
+      "kind": "task",
+      "list": "ops",
+      "title": "Close the 2027 infrastructure budget",
+      "body": "Add up cloud, license and equipment costs. Cap approved by the board: R$ 180 thousand."
+    },
+    {
+      "key": "d-password-policy",
+      "kind": "doc",
+      "list": "ops",
+      "title": "Policy for passwords",
+      "body": "Passwords with at least 14 characters, yearly change and a mandatory vault for passwords for shared accounts. VPN access requires a second factor."
+    },
+    {
+      "key": "d-runbook-backup",
+      "kind": "doc",
+      "list": "ops",
+      "title": "Runbook to restore the backup",
+      "body": "How to restore the database from the daily backup on S3: download the most recent file, verify the checksum and restore on a test server before production."
+    },
+    {
+      "key": "d-duty",
+      "kind": "doc",
+      "list": "ops",
+      "title": "Duty guide",
+      "body": "Whoever is on duty handles the server alerts outside business hours, through the standby phone. Escalate to the operations managers if the problem lasts more than one hour."
+    },
+    {
+      "key": "d-suppliers",
+      "kind": "doc",
+      "list": "ops",
+      "title": "List of approved suppliers",
+      "body": "Cleaning: Total Shine. Internet: Fiber Connect. Equipment: Notebook Store. The contracts with each supplier renew every year."
+    },
+    {
+      "key": "t-app-login",
+      "kind": "task",
+      "list": "product",
+      "title": "Fix login error in the mobile app",
+      "body": "Android users cannot sign in after update 3.2: the token expires too early."
+    },
+    {
+      "key": "t-app-login-old",
+      "kind": "task",
+      "list": "product",
+      "title": "Investigate slow login in the app",
+      "body": "The login took 10 seconds in version 2.0. Solved with session cache.",
+      "status": "closed"
+    },
+    {
+      "key": "t-survey",
+      "kind": "task",
+      "list": "product",
+      "title": "Satisfaction survey with customers",
+      "body": "Send the NPS questionnaire to the active customers and consolidate the answers."
+    },
+    {
+      "key": "t-roadmap-new",
+      "kind": "task",
+      "list": "product",
+      "title": "Publish the roadmap for the first half of 2027",
+      "body": "Priorities: export of reports, offline mode and calendar integration."
+    },
+    {
+      "key": "t-roadmap-old",
+      "kind": "task",
+      "list": "product",
+      "title": "Roadmap for the second half of 2026",
+      "body": "Priorities: social login and notifications. Replaced by the 2027 roadmap.",
+      "status": "closed"
+    },
+    {
+      "key": "t-reports",
+      "kind": "task",
+      "list": "product",
+      "title": "Export reports in PDF",
+      "body": "The customers ask to export the monthly reports in PDF and in a spreadsheet."
+    },
+    {
+      "key": "t-offline",
+      "kind": "task",
+      "list": "product",
+      "title": "Offline mode of the app",
+      "body": "Keep the tasks on the device and sync when the connection comes back."
+    },
+    {
+      "key": "t-calendar",
+      "kind": "task",
+      "list": "product",
+      "title": "Calendar integration",
+      "body": "Sync the due dates of the tasks with the external schedules of the person."
+    },
+    {
+      "key": "t-product-meeting",
+      "kind": "task",
+      "list": "product",
+      "title": "Quarterly planning meeting for product",
+      "body": "Agenda: roadmap, usage metrics and satisfaction survey."
+    },
+    {
+      "key": "t-customer-onboarding",
+      "kind": "task",
+      "list": "product",
+      "title": "Improve the onboarding of new customers",
+      "body": "Reduce the sign-up steps and show a tutorial on the first visit."
+    },
+    {
+      "key": "t-prices",
+      "kind": "task",
+      "list": "product",
+      "title": "Review the table of prices for the plans",
+      "body": "The basic plan goes from R$ 49 to R$ 59 in January. The annual plan gets a 15% discount."
+    },
+    {
+      "key": "t-prices-old",
+      "kind": "task",
+      "list": "product",
+      "title": "Table of prices for 2026",
+      "body": "Basic plan at R$ 49 per month. Obsolete: see the review of the prices for 2027.",
+      "status": "closed"
+    },
+    {
+      "key": "d-spec-offline",
+      "kind": "doc",
+      "list": "product",
+      "title": "Specification of the offline mode",
+      "body": "The data stays on the device for up to 30 days. Editing conflict: the last change wins, with a notice to the person."
+    },
+    {
+      "key": "d-price-guide",
+      "kind": "doc",
+      "list": "product",
+      "title": "Guide to prices and plans",
+      "body": "Basic plan at R$ 59 per month starting January 2027; annual plan with a 15% discount; company plan on request."
+    },
+    {
+      "key": "d-price-guide-old",
+      "kind": "doc",
+      "list": "product",
+      "title": "Guide to prices for 2026",
+      "body": "Basic plan at R$ 49 per month. Outdated: the new guide applies."
+    },
+    {
+      "key": "d-meeting-minutes",
+      "kind": "doc",
+      "list": "product",
+      "title": "Minutes of the October product meeting",
+      "body": "Decided: prioritize the offline mode and postpone social login. The satisfaction survey showed NPS 42."
+    },
+    {
+      "key": "d-personas",
+      "kind": "doc",
+      "list": "product",
+      "title": "Product personas",
+      "body": "Ana, manager of a small team; Bruno, freelancer who works from a phone; Carla, director who only reads reports."
+    },
+    {
+      "key": "d-glossary",
+      "kind": "doc",
+      "list": "product",
+      "title": "Internal glossary",
+      "body": "ERP: management system. NPS: recommendation score from customers. Duty: standby outside business hours."
+    }
+  ],
+  "questions": [
+    { "id": "q01", "category": "single_source", "text": "When does the site certificate expire?", "query": "TLS certificate", "expected": ["t-renew-certificate"] },
+    { "id": "q02", "category": "single_source", "text": "What is the cap of the infrastructure budget for next year?", "query": "infrastructure budget 2027", "expected": ["t-infra-budget"] },
+    { "id": "q03", "category": "single_source", "text": "How many characters does a password need?", "query": "passwords characters", "expected": ["d-password-policy"] },
+    { "id": "q04", "category": "single_source", "text": "How do I restore the database from the backup?", "query": "restore backup", "expected": ["d-runbook-backup"] },
+    { "id": "q05", "category": "single_source", "text": "Why can't the Android people get in?", "query": "login Android", "expected": ["t-app-login"] },
+    { "id": "q06", "category": "single_source", "text": "What do the customers ask about exporting reports?", "query": "export reports PDF", "expected": ["t-reports"] },
+    { "id": "q07", "category": "single_source", "text": "Who is the freelancer persona?", "query": "persona freelancer", "expected": ["d-personas"] },
+    { "id": "q08", "category": "multi_source", "text": "What is already known about the offline mode?", "query": "offline mode", "expected": ["t-offline", "d-spec-offline", "d-meeting-minutes", "t-roadmap-new"] },
+    { "id": "q09", "category": "multi_source", "text": "What is on the agenda of the quarterly planning meetings?", "query": "quarterly planning meeting", "expected": ["t-ops-meeting", "t-product-meeting"] },
+    { "id": "q10", "category": "multi_source", "text": "What do we know about the satisfaction survey?", "query": "satisfaction survey", "expected": ["t-survey", "d-meeting-minutes", "t-product-meeting"] },
+    { "id": "q11", "category": "multi_source", "text": "How does the duty coverage work?", "query": "duty standby", "expected": ["t-duty", "d-duty", "d-glossary"] },
+    { "id": "q12", "category": "multi_source", "text": "Where is the daily backup and how do I restore it?", "query": "daily backup S3", "expected": ["t-backup-new", "d-runbook-backup"] },
+    { "id": "q13", "category": "multi_source", "text": "Which supplier contracts need to be renewed?", "query": "supplier contract", "expected": ["t-cleaning-supplier", "d-suppliers"] },
+    { "id": "q14", "category": "alias", "text": "Have we ordered the interns' laptops yet?", "query": "laptops interns", "expected": ["t-notebook"] },
+    { "id": "q15", "category": "alias", "text": "How is the move away from Easy Invoice going?", "query": "Easy Invoice", "expected": ["t-billing"] },
+    { "id": "q16", "category": "alias", "text": "Will the wireless network in the meeting room get better?", "query": "wireless network", "expected": ["t-wifi"] },
+    { "id": "q17", "category": "alias", "text": "What is the recommendation score from customers?", "query": "recommendation score customers", "expected": ["d-glossary"] },
+    { "id": "q18", "category": "alias", "text": "Who takes care of the office janitorial work?", "query": "janitorial office", "expected": ["t-cleaning-supplier"] },
+    { "id": "q19", "category": "obsolete", "text": "What is the database backup routine?", "query": "backup database", "expected": ["t-backup-new"], "avoid": ["t-backup-old"] },
+    { "id": "q20", "category": "obsolete", "text": "How much does the basic plan cost?", "query": "basic plan prices", "expected": ["t-prices", "d-price-guide"], "avoid": ["t-prices-old", "d-price-guide-old"] },
+    { "id": "q21", "category": "obsolete", "text": "What are the priorities of the roadmap?", "query": "roadmap priorities", "expected": ["t-roadmap-new"], "avoid": ["t-roadmap-old"] },
+    { "id": "q22", "category": "obsolete", "text": "What is the login problem in the app?", "query": "login app", "expected": ["t-app-login"], "avoid": ["t-app-login-old"] },
+    { "id": "q23", "category": "obsolete", "text": "Which price guide applies?", "query": "guide prices", "expected": ["d-price-guide"], "avoid": ["d-price-guide-old"] },
+    { "id": "q24", "category": "filtered", "text": "What is the agenda of the quarterly product planning?", "query": "quarterly planning meeting", "expected": ["t-product-meeting"], "filters": { "lists": ["product"] } },
+    { "id": "q25", "category": "filtered", "text": "What is the agenda of the quarterly operations planning?", "query": "quarterly planning meeting", "expected": ["t-ops-meeting"], "filters": { "lists": ["ops"] } },
+    { "id": "q26", "category": "filtered", "text": "Which roadmap task is still open?", "query": "roadmap 2027", "expected": ["t-roadmap-new"], "filters": { "statusGroups": ["not_started"] } },
+    { "id": "q27", "category": "filtered", "text": "Which backup task has already been completed?", "query": "backup", "expected": ["t-backup-old"], "filters": { "statusGroups": ["closed"] } },
+    { "id": "q28", "category": "filtered", "text": "Which docs talk about prices?", "query": "prices", "expected": ["d-price-guide", "d-price-guide-old"], "filters": { "kinds": ["doc"] } },
+    { "id": "q29", "category": "filtered", "text": "Which operations doc explains duty coverage?", "query": "duty", "expected": ["d-duty"], "filters": { "lists": ["ops"], "kinds": ["doc"] } },
+    { "id": "q30", "category": "false_premise", "text": "When did we finish the move to Kubernetes?", "query": "migrate Kubernetes", "expected": [] },
+    { "id": "q31", "category": "false_premise", "text": "What is the deadline of the contract with the carrier South Telephony?", "query": "contract South Telephony", "expected": [] },
+    { "id": "q32", "category": "false_premise", "text": "How does the reimbursement of travel expenses work?", "query": "reimbursement expenses travel", "expected": [] },
+    { "id": "q33", "category": "false_premise", "text": "Who leads the Atlas project?", "query": "project Atlas", "expected": [] },
+    { "id": "q34", "category": "false_premise", "text": "What is the marketing budget for 2027?", "query": "marketing budget 2027", "expected": [] },
+    { "id": "q35", "category": "false_premise", "text": "When is the smartwatch version of the app coming out?", "query": "app smartwatch", "expected": [] },
+    { "id": "q36", "category": "false_premise", "text": "What is the telecommuting policy?", "query": "telecommuting policy", "expected": [] }
+  ]
+}

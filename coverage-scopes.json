@@ -1,0 +1,47 @@
+{
+  "unit": {
+    "include": [
+      "packages/contracts/src/**/*.ts",
+      "packages/i18n/src/**/*.ts",
+      "packages/telemetry/src/**/*.ts",
+      "packages/ai/src/**/*.ts",
+      "packages/core/src/**/*.ts",
+      "apps/api/src/**/*.ts",
+      "apps/mcp/src/**/*.ts",
+      "apps/web/src/api/**/*.ts",
+      "packages/backup/src/**/*.ts",
+      "apps/ops/src/**/*.ts",
+      "apps/worker/src/**/*.ts",
+      "apps/collab/src/**/*.ts",
+      "packages/evals/src/**/*.ts",
+      "packages/dashboards/src/**/*.ts",
+      "packages/ui/app-icons/**/*.ts"
+    ],
+    "exclude": [
+      "packages/core/src/persistence/**",
+      "packages/core/src/shared/persistence/**",
+      "packages/core/src/modules/*/persistence/**",
+      "packages/core/src/queue/**",
+      "packages/core/src/composition/**",
+      "packages/core/src/create-core.ts",
+      "packages/backup/src/s3/**",
+      "apps/ops/src/adapters/**",
+      "packages/evals/src/run/**"
+    ]
+  },
+  "integration": {
+    "include": [
+      "packages/db/src/**/*.ts",
+      "packages/core/src/persistence/**/*.ts",
+      "packages/core/src/shared/persistence/**/*.ts",
+      "packages/core/src/modules/*/persistence/**/*.ts",
+      "packages/core/src/queue/**/*.ts",
+      "packages/core/src/composition/**/*.ts",
+      "packages/core/src/create-core.ts",
+      "packages/backup/src/s3/**/*.ts",
+      "apps/ops/src/adapters/**/*.ts",
+      "packages/evals/src/run/**/*.ts"
+    ],
+    "exclude": []
+  }
+}

@@ -1,0 +1,13 @@
+apiVersion: 1
+
+providers:
+  - name: Physalis
+    orgId: 1
+    folder: Physalis
+    type: file
+    disableDeletion: true
+    allowUiUpdates: false
+    updateIntervalSeconds: 30
+    options:
+      path: /otel-lgtm/physalis/dashboards
+      foldersFromFilesStructure: false

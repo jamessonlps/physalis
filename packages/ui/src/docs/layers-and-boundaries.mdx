@@ -1,0 +1,101 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta title="Guide/Layers and boundaries" />
+
+# Layers and boundaries
+
+All of the Physalis visuals live in `packages/ui`. `apps/web` only connects screens to data. This guide says where each thing is, who can change each part and what keeps anyone from stepping out of line.
+
+## The layers of packages/ui
+
+Each layer only imports the ones before it. A domain piece can use primitives; a primitive never uses a domain piece.
+
+| Order | Folder | What it holds | Examples |
+| --- | --- | --- | --- |
+| 1 | `src/styles` | tokens and global CSS: the only place with literal values (colors, sizes, layers) | `tokens.css`, `globals.css`, `prose.css` |
+| 2 | `src/lib` | presentation types, locale formatting and pure rules (recurrence, reminders, checklists, columns, grouping, plans, AI chat, filters with nested groups, attachments, dependencies and the Obsidian import), with no visual React | `domain.ts` (the barrel of `model/`), `format.ts`, `recurrence.ts`, `reminder.ts`, `organize.ts`, `chat.ts`, `filter.ts`, `workspace.ts` |
+| 3 | `src/components` | generic primitives (shadcn/ui with the tokens) and the link provider | `Button`, `Dialog`, `ConfirmDialog`, `DatePicker`, `Combobox`, `Command`, `AppLink` |
+| 4 | `src/domain` | components with a meaning in Physalis | `TaskRow`, `TaskBoard`, `RefChip`, `AppSidebar` |
+| 5 | `src/patterns` | layout and page composition | `AppShell`, `SettingsLayout`, `AuthLayout`, `StandalonePage`, `Page`, `PageHeader`, `Callout` |
+| 6 | `src/screens` | whole screens, presentation only; a large screen has a subfolder with its subcomponents | `MyWorkScreen`, `ListScreen`, `TaskScreen` (`screens/task/`), `AiSettingsScreen` (`screens/ai-settings/`) |
+
+Presentation types live by subject in `src/lib/model/` (`tasks.ts`, `hierarchy.ts`, `filters.ts`, `agents.ts`, `ai.ts` and the others), and the `src/lib/domain.ts` barrel re-exports them. Inside `src/lib`, import types through `#lib/domain`: the layer guard reads the relative path `./domain` as the `domain` layer, which sits above.
+
+Outside the layers:
+
+- `src/fixtures`: example data for the stories (`tasks.ts`, `organize.ts` for views, field grouping, move, archived and plans, and `workspace.ts` for attachments, dependencies, docs, import and filters). Only stories import from here; components get data through props.
+- `src/storybook`: story types (`csf.ts`), the `AppFrame` frame used in the Screens stories (with `editing`, `menuFor` and `commands` for the editable tree and the palette button, and `chat` for the chat panel), `SamplePage` (the page behind panels) and `SampleChat` (the sample chat inside `AppShell`).
+- `src/docs`: these guides.
+- `visual/`: visual regression. The baseline and the pictures are in `.visual/` and `visual/references/`, only on your machine, outside git.
+
+### Forms inside domain components
+
+The layer order applies here too: a component in `src/domain` doesn't import `FormField` or `Callout`, which are patterns (`src/patterns`). When a domain component has a form (`CustomFieldEditor`, `CommentComposer`), it wires label, help and error with `Label`, `useId` and `aria-describedby`, and shows warnings as a plain sentence next to the field. `FormField` and `Callout` are for screens and patterns. If the same warning shows up in many domain components, the way out is to promote the warning to a primitive in a design task, not to import the layer above.
+
+### Loading on demand
+
+Heavy libraries used in only a few places don't go into the main bundle. Syntax highlighting for code blocks (`lib/highlight.ts`, with lowlight and ten languages) is loaded by `import('#lib/highlight')` inside `CodeBlock`, the first time a block appears; until then the code shows without colors. That module is not exported by `index.ts`. The same pattern works for any new library that only some screens use: the doc block editor (Plate, Slate and Yjs) lives in `src/domain/doc-block-editor/`, outside `index.ts`, and `DocScreen` loads it with `import()` only when it gets the `editor` prop; no other file imports those libraries or the folder statically.
+
+### What a screen can and cannot do
+
+A screen in `src/screens` gets data through props and reports events through callbacks (`onOpenTask`, `onChangeTask`, `onCreateTask`...). It can have local interface state, such as an open popover, a collapsed group or a title being edited. It doesn't know where the data comes from: it doesn't call the network, doesn't read the router and imports nothing from `apps/web`.
+
+### Navigation
+
+`packages/ui` doesn't know TanStack Router or URLs. A link points to an app destination:
+
+```tsx
+<AppLink to={{ kind: 'list', listId: 'backend' }}>Backend</AppLink>
+```
+
+`apps/web` injects, once, how to draw that link with the router (`LinkProvider` in `src/main.tsx`, adapter in `src/containers/router-link.tsx`). In stories, the default link doesn't navigate. A new destination is a design change: it goes into the `LinkDestination` type in `src/lib/domain.ts` and into the adapter.
+
+## Who edits each part
+
+| Part | Who | How |
+| --- | --- | --- |
+| all of `packages/ui` | only design tasks, run by Claude | with stories for the states, visual differences reviewed and guides updated |
+| `apps/web` | any executor (Codex, Gemini, Claude) | routes, containers, data layer and mock data, with no visual decision |
+
+If you are on an `apps/web` task and the screen lacks what you need, record `MISSING_COMPONENT` (see Building a screen). Don't edit `packages/ui` in a task that isn't a design task.
+
+## The guard rails
+
+Three guard rails hold the golden rule. None should be turned off; `eslint-disable`, `@ts-ignore` and `as` casts are forbidden in the repository.
+
+### Lint
+
+Configured in `eslint.config.js`, at the root:
+
+- **`physalis/no-visual-in-app`** reports `className`, `class` and `style` in `apps/web/src`, in JSX and in objects.
+- **`no-restricted-imports` in `apps/web/src`** reports `radix-ui`, `@radix-ui/*`, `class-variance-authority`, `cn`, `clsx`, `tailwind-merge`, `lucide-react`, `sonner`, `tw-animate-css`, `@fontsource*`, `@dnd-kit/*`, deep imports of `@physalis/ui` and any CSS besides `./styles.css`.
+- **`physalis/tokens-only` in `packages/ui/src`** only accepts token classes: no arbitrary values (`w-[13px]`), colors from Tailwind's default palette (`bg-blue-500`) or numeric layers (`z-50`). This also covers grids with custom columns (`grid-cols-[auto_1fr]`), `calc()` and `[scrollbar-width:none]`: build those layouts with `flex`, theme widths (`w-28`, `w-32`) and `flex-wrap`. Stories follow the same rule (`min-h-96`, not `min-h-[28rem]`).
+- **`no-restricted-imports` in `packages/ui/src`** holds the layer order, forbids the router and `apps/web`, and leaves `src/fixtures` to stories only.
+
+### Dependencies
+
+- The `package.json` of `apps/web` lists no visual libraries; icons, toasts, drag and fonts come from `@physalis/ui`.
+- dependency-cruiser (`pnpm run depcruise`) keeps the frontend from importing the backend.
+- `apps/web/src/styles.css` only has `@import` (and, if needed, `@source`).
+
+### Visual regression
+
+Each story is photographed in the light and dark themes, with Playwright, and compared with the picture of the same story before the change. Only the affected stories go in: photographing all of them on every task would take too long.
+
+- `pnpm run visual:base` builds the Storybook of the current code into `.visual/base/` and stores the commit, without taking pictures. Run it at the start of the task, before touching any file.
+- `pnpm run visual:diff` builds the current Storybook and finds, through the import graph, the stories that depend on the changed files. It photographs those stories in the baseline and in the current code and compares them. The list of what went in is in `.visual/diff/report.txt`, and the differences in `test-results/`. A change in `src/styles/`, `.storybook/` or `vite.config.ts` hits every story; above 60 affected stories, the comparison is limited to the stories of the changed files and the first one of each component or screen. New stories have no baseline: review them by eye.
+- `pnpm run test:visual:update` and `pnpm run test:visual` photograph all stories, with the references in `visual/references/`. Use them only when you want a full sweep.
+- Stories with the `mobile` tag are captured at 390 px wide. The tag has to be written in the story itself (`tags: ['mobile']`), because the Storybook index only sees what is written there; the viewport comes from `MOBILE_GLOBALS` (`src/storybook/app-frame.tsx`).
+- Captures are deterministic: animations off, fonts loaded, São Paulo time zone and fixed dates in the fixtures.
+- States that only appear with interaction (open menu, open popover, focused handle) come in through a story prop (`defaultOpen`, `defaultMenuFor`, `defaultQuery`) or through a `useEffect` that focuses the element, never through `play`: the capture doesn't wait for `play` to finish.
+- Story ids come from the title (`screens-settings-connections--default`), and so do the references.
+
+Visual regression stays outside `pnpm run check`, but `visual:diff` is mandatory in every task that touches `packages/ui`. At the end of the task, open each difference in `packages/ui/test-results/` and check it with your own eyes: the change has to be intentional. Explain in the report every existing story that changed.
+
+## Checklist for a design task
+
+1. Changed a token? Both themes, 4.5:1 contrast on text pairs, the Foundations page and the Tokens guide.
+2. New component? In the right layer, with stories for the relevant states and, for the properties that need explaining, a description shown in the Controls tab of Storybook. That description is the only kind of code comment allowed.
+3. New screen? In `src/screens`, with Default and Mobile stories and, when it loads data, Loading, Error and Empty.
+4. Before changing any file, `pnpm run visual:base`. At the end, `pnpm run check` and `pnpm run visual:diff`, and review each difference.
+5. Update the guide that went out of date.

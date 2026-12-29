@@ -1,0 +1,96 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta title="Guide/Principles" />
+
+# Principles
+
+Physalis is used for hours on end, by you and by agents writing alongside you. The interface has to be calm, dense and honest about who did what. These principles explain the choices already in the system; use them to judge a new screen before asking for a component.
+
+## The notebook direction
+
+The app looks like a well-kept work notebook, not a marketing dashboard.
+
+- **Paper and ink.** An almost white paper background (in dark, paper at night), India ink text and a single pen blue as the brand color. It is the color of what you can click and of what is selected.
+- **Tiles.** Status, brand and agents use the same tile drawing: empty and dashed, half full, full with a mark. The shape repeats what the color says.
+- **Ruled lines.** Lists are thin lines on paper, with no cards around each item. Cards only show up on the board, where the card is the object you drag.
+- **A ruled page in empty states.** `EmptyState` draws a notebook page with a tile that tells the situation.
+- **One type family.** Atkinson Hyperlegible Next in the interface and the Mono version for refs and shortcuts. It was designed to tell similar letters apart, which matters in refs like TASK-101.
+
+## Density
+
+A lot fits on screen without feeling cramped.
+
+- Body text at 14 px, list rows at 36 px, fixed columns for priority, due date, estimate and type.
+- On narrow screens, secondary columns disappear before the title, and the title takes the full width below the ref.
+- Space separates groups; thin lines separate items. Don't stack borders, shadows and backgrounds on the same element.
+
+## Page widths
+
+A single system of widths, given by the `width` prop of `Page` (`SettingsLayout` already uses the content one). The tokens are in `styles/tokens.css`.
+
+| Width | `width` | Measure | What for |
+| --- | --- | --- | --- |
+| Reading | `reading` | `max-w-doc`, 44 rem usable (about 70 characters per line in 16 px text) | docs and long texts: the doc page, with the title, the text and, below it, the doc data and attachments in the same column |
+| Content | `content` | `--spacing-content`, 66 rem usable | settings, forms, cards and short lists: Docs, Archived, Imports, Notifications, the plan and moving a task |
+| Wide | `wide` (default) | the whole main area, with the app margins | data: task list, board, search, My work and Approvals |
+
+- **Centered.** Reading and content sit in the middle of the main area (`mx-auto`); the usable width adds the `Page` side margins (1.5 rem on each side) in the `max-w-page-reading` and `max-w-page-content` tokens. In Settings, section navigation stays on the left and what gets centered is the content column, in the area to its right.
+- **The header comes along.** `PageHeader` (title, description and actions, such as "How it works") sits inside the same content container, aligned to its edges: the action is never far from what it explains.
+- **Why 66 rem.** On a 1440 px screen with the menu open, the Settings column is about 60 rem and the content fills it, with no empty space on the right; at 1600 px or more, or with the menu collapsed, it stops at 66 rem and leaves the same margin on both sides. 66 rem fit two cards of about 32 rem side by side, the measure at which a card's fields still sit side by side, and stay below the 72 rem from which a short list becomes a line too long for the eye to cross.
+- **Extensive content uses the width.** Where the width leaves room, content rearranges instead of stretching: the provider cards in Settings › AI become two columns when the page column goes over 64 rem (`@5xl`, a container query: the reading and content `Page` is the container, so the query measures the column and not the screen). Inside each card, the model list follows the same rule: with a single category (Chat), it takes the full width; with two, they sit in columns only when the card is 42 rem or wider (`@2xl` on the card itself), the width at which each model's short description fits in one line.
+- **Text uses the container width.** At content width, the paragraph and the header description take the container width, up to 66 rem, and only wrap at its edge: a sentence must not wrap halfway through the remaining space. The reading measure (`max-w-doc`, 44 rem) applies only to reading width, docs and long texts. Cards and lists also use the 66 rem. When a screen needs its own measure, it puts the `max-w-*` on the element.
+- **Empty state in the center.** `EmptyState` takes the container width and centers itself in it, so it sits at the horizontal center of the content area at any width, as on the Docs page.
+
+## Collapsible sidebar
+
+From `lg` up, the sidebar collapses into a 3.5 rem rail (`w-rail`) with icons only: My work, Search, Docs, Imports, Approvals and Archived, the spaces by their initials (each opens a menu with its lists) and, at the bottom, the account, Settings and Sign out. Each icon has a tooltip with the name and the name as `aria-label`; a dot marks what is waiting for you (My work, Approvals). The "Collapse sidebar" or "Expand sidebar" button is at the top, next to the app name, with `aria-expanded` and `aria-controls`, and the shortcut is `[`. The width animates over `duration-base` and reduced motion turns it off. Collapsing doesn't move focus from where it was: the button is the same element in both states. On phones, the menu is still the usual drawer. The state belongs to the app (`sidebarCollapsed` and `onSidebarCollapsedChange` of `AppShell`); without them, the menu stays open and without the button.
+
+## Color only with meaning
+
+Color is never decoration. It shows up when it says something:
+
+- **Status** in three groups: not started (gray), active (blue) and closed (green).
+- **Priority:** urgent (red), high (orange), normal (bluish gray), no priority (light gray).
+- **Actor:** person (ink blue) or agent (teal).
+- **Feedback:** success, warning and error.
+- **Tags and dropdown options**, through the categorical palette, always stored by key (see the Tokens guide).
+- **Differences** in a plan or an undo: added and removed.
+
+If something needs to stand out and doesn't fit any of these, use weight, size or position, not a new color. Every color has a shape or text pair: the status icon changes its drawing, priority has bars, the agent has a tile instead of a circle.
+
+## Source always in sight
+
+AI chat never delivers an answer without saying where it came from. Each claim taken from an item carries a `[1]` marker that opens the quoted passage, with the ref and the revision that were read; below the answer is the list of sources. What has no source among the items checked is flagged, not hidden. Brain lookups appear in small text above the answer: discreet, but never hidden. The assistant (Brain) is an agent and appears as a tile, like the others.
+
+## AI proposes, you decide
+
+Every AI action inside the app (writing the description, suggesting subtasks, building a filter) ends in a preview, never in a write. The card has the Brain tile, shows the result as it would look and says what it read it from; only accepting saves, and Discard leaves no trace. The generated filter goes to the builder, for you to review before it applies.
+
+## Origin preserved
+
+What came from outside never loses where it came from. A doc or a task imported from Obsidian shows the vault and the note path, in monospaced type like refs, in the header chip, in the metadata and on each row of the import.
+
+## Human or agent actor
+
+Agents write in Physalis. The interface always makes clear who did what.
+
+- People appear in a circle; agents, in a tile in the agent color, with the word "agent" next to the name when the name appears.
+- Every agent write comes from a connection you created, with the permissions and places you chose. Writes are grouped into work periods; the period banner shows which connection it writes through and since when, and always keeps Undo period at hand.
+- The activity history cites the work period in which each write happened.
+- When an agent and you edit the same task, nothing is silently overwritten: the screen shows the conflict and lets you choose.
+- Moving tasks, archiving and bulk changes the agent can only propose: the plan shows the before and after of each field and waits for your approval, all or nothing.
+
+## Ref always visible
+
+The short ref (`TASK-123`) is how you and the agents cite an item. It appears on every screen where the task appears, always with the same drawing (`RefChip`): monospaced, in ink color, copyable in the panel. Never hide the ref to gain space; truncate the title first.
+
+## Motion only responds to an action
+
+Opening, dropping, confirming. Nothing moves on its own to call attention. Short durations (80 to 320 ms) and one standard curve; with reduced motion on in the system, everything is instant.
+
+## Accessible by default
+
+- Focus is always visible on the keyboard, with the ring of the `ring` token.
+- Minimum contrast of 4.5:1 on every text and background pair, in both themes.
+- Everything the mouse does, the keyboard does: dragging on the board, opening the panel, closing with Esc.
+- Screen readers get names in the interface language ("Status: In progress", "Copy TASK-118").

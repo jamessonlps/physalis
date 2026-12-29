@@ -1,0 +1,41 @@
+{
+  "name": "@physalis/collab",
+  "version": "0.0.0",
+  "private": true,
+  "license": "Apache-2.0",
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --project tsconfig.json",
+    "lint": "eslint src scripts test-kit --max-warnings 0",
+    "dev": "node --env-file-if-exists=../../.env --max-semi-space-size=8 --watch --import ./scripts/register-instrumentation.ts src/main.ts",
+    "start": "node --env-file-if-exists=../../.env --max-semi-space-size=8 --import ./scripts/register-instrumentation.ts src/main.ts"
+  },
+  "dependencies": {
+    "@hocuspocus/server": "3.4.4",
+    "@physalis/contracts": "workspace:*",
+    "@physalis/core": "workspace:*",
+    "@physalis/telemetry": "workspace:*",
+    "@platejs/basic-nodes": "53.0.0",
+    "@platejs/code-block": "53.0.0",
+    "@platejs/link": "53.3.5",
+    "@platejs/list": "53.3.13",
+    "@platejs/markdown": "53.3.18",
+    "@platejs/mention": "53.0.0",
+    "@platejs/table": "53.0.9",
+    "@slate-yjs/core": "1.0.2",
+    "import-in-the-middle": "3.5.3",
+    "platejs": "53.3.18",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "remark-gfm": "4.0.1",
+    "slate": "0.146.0",
+    "ws": "8.22.0",
+    "yjs": "13.6.33",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@hocuspocus/provider": "3.4.4",
+    "@physalis/testing": "workspace:*",
+    "@types/ws": "8.18.2"
+  }
+}

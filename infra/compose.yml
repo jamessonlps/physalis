@@ -1,0 +1,104 @@
+name: physalis
+
+services:
+  postgres:
+    image: pgvector/pgvector:0.8.6-pg18@sha256:2ba9ca5f2e7daa0f0e7723cba1ee9167bab54efd3640516a44ac1a928dd67e7a
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:?set POSTGRES_USER in .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: ${POSTGRES_DB:?set POSTGRES_DB in .env}
+      POSTGRES_INITDB_ARGS: "--locale-provider=builtin --builtin-locale=C.UTF-8"
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+      start_period: 10s
+
+  lgtm:
+    image: grafana/otel-lgtm:0.39.0
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${GRAFANA_PORT:-3000}:3000"
+      - "127.0.0.1:${OTLP_GRPC_PORT:-4317}:4317"
+      - "127.0.0.1:${OTLP_HTTP_PORT:-4318}:4318"
+    mem_limit: 3g
+    environment:
+      PROMETHEUS_EXTRA_ARGS: "--storage.tsdb.retention.time=7d --storage.tsdb.retention.size=2GB"
+      LOKI_EXTRA_ARGS: "-store.retention=168h -compactor.retention-enabled=true -compactor.delete-request-store=filesystem -distributor.ingestion-rate-limit-mb=2 -distributor.ingestion-burst-size-mb=4"
+      TEMPO_EXTRA_ARGS: "-backend-worker.compaction.block-retention=168h -backend-scheduler.provider.work.compaction.block-retention=168h -distributor.ingestion-rate-limit-bytes=2000000 -distributor.ingestion-burst-size-bytes=4000000"
+      GF_SECURITY_ADMIN_USER: ${GRAFANA_ADMIN_USER:-admin}
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:?set GRAFANA_ADMIN_PASSWORD in .env}
+      GF_AUTH_ANONYMOUS_ENABLED: "false"
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /otel-lgtm/physalis/dashboards/overview.json
+      GF_USERS_HOME_PAGE: /d/physalis-overview
+      GF_USERS_DEFAULT_LANGUAGE: en-US
+      GF_DATE_FORMATS_FULL_DATE: YYYY-MM-DD HH:mm:ss
+      GF_DATE_FORMATS_INTERVAL_DAY: MM-DD
+      GF_DATE_FORMATS_INTERVAL_MONTH: YYYY-MM
+    volumes:
+      - lgtm_data:/data
+      - ./observability/grafana/dashboards:/otel-lgtm/physalis/dashboards:ro
+      - ./observability/grafana/provisioning/dashboards:/otel-lgtm/grafana/conf/provisioning/dashboards:ro
+      - ./observability/grafana/alerting:/otel-lgtm/grafana/conf/provisioning/alerting:ro
+
+  seaweedfs:
+    image: chrislusf/seaweedfs:4.52
+    profiles: [storage]
+    restart: unless-stopped
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - >-
+        if [ -z "$$S3_ACCESS_KEY_ID" ] || [ -z "$$S3_SECRET_ACCESS_KEY" ]; then
+        echo 'set S3_ACCESS_KEY_ID and S3_SECRET_ACCESS_KEY in .env' >&2; exit 1; fi;
+        printf '{"identities":[{"name":"app","credentials":[{"accessKey":"%s","secretKey":"%s"}],"actions":["Read","List","Write"]}]}'
+        "$$S3_ACCESS_KEY_ID" "$$S3_SECRET_ACCESS_KEY" > /tmp/s3.json;
+        chown seaweed /tmp/s3.json; chmod 600 /tmp/s3.json;
+        exec /entrypoint.sh server -s3 -s3.config=/tmp/s3.json -ip.bind=0.0.0.0 -volume.max=24 -master.volumeSizeLimitMB=128
+    environment:
+      S3_ACCESS_KEY_ID: ${S3_ACCESS_KEY_ID:-}
+      S3_SECRET_ACCESS_KEY: ${S3_SECRET_ACCESS_KEY:-}
+      GOMEMLIMIT: 192MiB
+    ports:
+      - "127.0.0.1:${S3_PORT:-8333}:8333"
+    volumes:
+      - seaweedfs_data:/data
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8333/healthz"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+      start_period: 10s
+    mem_limit: 256m
+
+  seaweedfs-init:
+    image: chrislusf/seaweedfs:4.52
+    profiles: [storage]
+    restart: "no"
+    depends_on:
+      seaweedfs:
+        condition: service_healthy
+    environment:
+      S3_BUCKET: ${S3_BUCKET:-physalis-attachments}
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - >-
+        for i in $$(seq 1 30); do
+        if echo 's3.bucket.list' | weed shell -master=seaweedfs:9333 2>/dev/null | grep -qE "^[[:space:]]+$${S3_BUCKET}[[:space:]]"; then
+        echo "bucket $$S3_BUCKET ready"; exit 0; fi;
+        echo "s3.bucket.create -name $$S3_BUCKET" | weed shell -master=seaweedfs:9333 >/dev/null 2>&1 && continue;
+        sleep 2; done;
+        echo 'could not create the bucket' >&2; exit 1
+    healthcheck:
+      disable: true
+    mem_limit: 128m
+
+volumes:
+  postgres_data:
+  lgtm_data:
+  seaweedfs_data:

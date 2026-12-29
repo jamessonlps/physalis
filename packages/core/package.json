@@ -1,0 +1,34 @@
+{
+  "name": "@physalis/core",
+  "version": "0.0.0",
+  "private": true,
+  "license": "Apache-2.0",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./testing": "./src/testing.ts",
+    "./ops-restore": "./src/modules/backup/persistence/ops-restore.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --project tsconfig.json",
+    "lint": "eslint src --max-warnings 0"
+  },
+  "dependencies": {
+    "@physalis/contracts": "workspace:*",
+    "@physalis/db": "workspace:*",
+    "@physalis/telemetry": "workspace:*",
+    "aws4fetch": "1.0.20",
+    "drizzle-orm": "0.45.4",
+    "fflate": "0.8.3",
+    "fractional-indexing": "4.0.0",
+    "pg": "8.23.1",
+    "pg-boss": "12.38.0",
+    "unpdf": "2.1.0",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@opentelemetry/api": "1.10.0",
+    "@opentelemetry/sdk-trace": "3.0.0",
+    "@types/pg": "8.23.1"
+  }
+}

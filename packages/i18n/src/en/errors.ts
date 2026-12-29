@@ -1,0 +1,20 @@
+export default () => ({
+  unauthenticated: "Your session isn't valid.",
+  forbidden: "You don't have permission for this request.",
+  notFound: "The item doesn't exist or isn't in this workspace.",
+  conflict: 'This request conflicts with the current state.',
+  validation: 'This request has invalid fields.',
+  rateLimited: 'Too many requests in a row.',
+  rejected: 'The API rejected the request.',
+  unavailable: "The API didn't respond.",
+  invalidResponse: "The API response doesn't match the contract.",
+
+  parentGone: 'The parent task no longer exists.',
+  parentOutsideList: 'The parent task must be in the same list.',
+  parentIsSubtask: (p: { ref: string }) => `${p.ref} is already a subtask: a subtask can't have subtasks.`,
+  parentIsSelf: "A task can't be its own parent.",
+  taskHasSubtasks: (p: { ref: string }) => `${p.ref} has subtasks: promote or move them first.`,
+  alreadyRoot: (p: { ref: string }) => `${p.ref} is already a top-level task in the list.`,
+  taskChangedWhileChoosing: (p: { ref: string }) => `${p.ref} changed while you were choosing. Open the task and try again.`,
+  taskGone: 'The task no longer exists.',
+});

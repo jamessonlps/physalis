@@ -1,0 +1,25 @@
+{
+  "name": "@physalis/worker",
+  "version": "0.0.0",
+  "private": true,
+  "license": "Apache-2.0",
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --project tsconfig.json",
+    "lint": "eslint src scripts --max-warnings 0",
+    "dev": "node --env-file-if-exists=../../.env --max-semi-space-size=8 --watch --import ./scripts/register-instrumentation.ts src/main.ts",
+    "start": "node --env-file-if-exists=../../.env --max-semi-space-size=8 --import ./scripts/register-instrumentation.ts src/main.ts",
+    "health": "node --env-file-if-exists=../../.env src/health/main.ts"
+  },
+  "dependencies": {
+    "@physalis/ai": "workspace:*",
+    "@physalis/contracts": "workspace:*",
+    "@physalis/core": "workspace:*",
+    "@physalis/telemetry": "workspace:*",
+    "import-in-the-middle": "3.5.3",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@physalis/testing": "workspace:*"
+  }
+}

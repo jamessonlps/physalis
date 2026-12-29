@@ -1,0 +1,17 @@
+export { EMAIL_TAKEN } from './domain/account.ts';
+export type { CreateAccountResult } from './domain/account.ts';
+export { generateSessionToken, hashSessionToken } from './domain/auth.ts';
+export type { IdentityCoreApi, IdentityCoreBase } from './domain/port.ts';
+export { INVALID_CURRENT_PASSWORD, parseUpdateProfileInput, SAME_PASSWORD } from './domain/profile.ts';
+export { blockedSeconds, BOOTSTRAP_THROTTLE_KEY, registerFailure, throttleKeyHash } from './domain/throttle.ts';
+export type { AuthThrottle, ThrottleScope, ThrottleState } from './domain/throttle.ts';
+export { createAuthThrottle } from './persistence/auth-throttle.ts';
+export { authenticate, listWorkspaces, login, logout, resolveActor, setPassword } from './persistence/auth.ts';
+export { changePassword } from './persistence/change-password.ts';
+export { createAccount } from './persistence/create-account.ts';
+export { createIdentityCore } from './persistence/factory.ts';
+export { firstAccess, firstAccessOpen } from './persistence/first-access.ts';
+export { loginWithIdentity } from './persistence/identity-login.ts';
+export { listActors } from './persistence/list-actors.ts';
+export { listMcpActors } from './persistence/list-mcp-actors.ts';
+export { updateProfile } from './persistence/profile.ts';

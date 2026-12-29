@@ -1,0 +1,19 @@
+{
+  "name": "@physalis/contracts",
+  "version": "0.0.0",
+  "private": true,
+  "license": "Apache-2.0",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./*.test": null,
+    "./*": "./src/*.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --project tsconfig.json",
+    "lint": "eslint src --max-warnings 0"
+  },
+  "dependencies": {
+    "zod": "4.6.7"
+  }
+}

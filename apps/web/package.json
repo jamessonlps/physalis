@@ -1,0 +1,38 @@
+{
+  "name": "@physalis/web",
+  "version": "0.0.0",
+  "private": true,
+  "license": "Apache-2.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --project tsconfig.json",
+    "lint": "eslint src e2e vite.config.ts vite.proxy.ts vite.proxy.test.ts --max-warnings 0",
+    "e2e": "node e2e/run.ts"
+  },
+  "dependencies": {
+    "@hocuspocus/provider": "3.4.4",
+    "@physalis/contracts": "workspace:*",
+    "@physalis/i18n": "workspace:*",
+    "@physalis/ui": "workspace:*",
+    "@tanstack/react-query": "5.107.1",
+    "@tanstack/react-router": "1.170.46",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "yjs": "13.6.33"
+  },
+  "devDependencies": {
+    "@modelcontextprotocol/sdk": "1.32.2",
+    "@playwright/test": "1.64.1",
+    "@tailwindcss/vite": "4.3.3",
+    "@tanstack/router-plugin": "1.168.48",
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.1.2",
+    "aws4fetch": "1.0.20",
+    "tailwindcss": "4.3.3",
+    "vite": "8.3.5"
+  }
+}

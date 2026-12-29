@@ -1,0 +1,127 @@
+@utility prose {
+  @apply text-base text-foreground;
+  line-height: var(--leading-prose);
+  overflow-wrap: break-word;
+
+  & :where(p, ul, ol, blockquote, pre, table, hr) {
+    @apply my-3;
+  }
+
+  & :where(h1, h2, h3, h4, h5, h6) {
+    @apply mt-6 mb-2 font-bold tracking-tight text-balance text-foreground;
+  }
+  & :where(h1) {
+    @apply text-2xl;
+  }
+  & :where(h2) {
+    @apply text-xl;
+  }
+  & :where(h3) {
+    @apply text-lg;
+  }
+  & :where(h4) {
+    @apply mt-5 text-base;
+  }
+  & :where(h5, h6) {
+    @apply mt-4 text-base font-semibold;
+  }
+
+  & :where(a) {
+    @apply font-semibold text-primary underline decoration-primary/40 underline-offset-2;
+  }
+  & :where(a:hover) {
+    @apply decoration-primary;
+  }
+
+  & :where(strong) {
+    @apply font-bold;
+  }
+
+  & :where(ul) {
+    @apply list-disc pl-5;
+  }
+  & :where(ol) {
+    @apply list-decimal pl-5;
+  }
+  & :where(li) {
+    @apply my-1 pl-0.5;
+  }
+  & :where(li)::marker {
+    @apply text-muted-foreground;
+  }
+  & :where(ul.contains-task-list) {
+    @apply list-none pl-1;
+  }
+  & :where(li > input[type='checkbox']) {
+    @apply mr-2 accent-primary;
+  }
+
+  & :where(blockquote) {
+    @apply border-l-2 border-primary/40 pl-3 text-muted-foreground;
+  }
+
+  & :where(code) {
+    @apply rounded-xs bg-code-background px-1 py-0.5 font-mono text-sm text-code-foreground;
+  }
+  & :where(pre) {
+    @apply overflow-x-auto rounded-md border border-border bg-code-background p-3 text-sm text-code-foreground;
+    line-height: var(--text-sm--line-height);
+  }
+  & :where(pre code) {
+    @apply bg-transparent p-0;
+  }
+
+  & :where(hr) {
+    @apply border-border;
+  }
+
+  & :where(table) {
+    @apply w-full border-collapse text-sm;
+  }
+  & :where(th) {
+    @apply border-b border-border px-2 py-1 text-left font-semibold;
+  }
+  & :where(td) {
+    @apply border-b border-border px-2 py-1;
+  }
+
+  & > :where(:first-child) {
+    @apply mt-0;
+  }
+  & > :where(:last-child) {
+    @apply mb-0;
+  }
+}
+
+@utility prose-doc {
+  @apply prose text-lg;
+  line-height: 1.7;
+
+  & :where(p, ul, ol, blockquote, pre, table, hr) {
+    @apply my-4;
+  }
+  & :where(h1, h2, h3, h4, h5, h6) {
+    @apply mt-9 mb-3;
+  }
+  & :where(h2) {
+    @apply text-3xl;
+  }
+  & :where(h3) {
+    @apply text-2xl;
+  }
+  & :where(h4) {
+    @apply mt-7 text-xl;
+  }
+  & :where(code) {
+    @apply text-base;
+  }
+  & :where(pre, table) {
+    @apply text-base;
+  }
+  & :where(blockquote) {
+    @apply border-l-3 pl-4 text-foreground/80;
+  }
+  & :where(li) {
+    @apply my-1.5;
+  }
+}
