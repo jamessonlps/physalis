@@ -28,10 +28,7 @@
 
 </div>
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/tasks-dark.webp">
-  <img src="docs/assets/tasks-light.webp" alt="A task board with one task open in the side panel: status, priority, dates, tags, pull requests and custom fields" width="100%">
-</picture>
+<img src="docs/assets/tasks.webp" alt="A task board with one task open in the side panel: status, priority, dates, tags, pull requests and custom fields" width="100%">
 
 Physalis puts ClickUp-style tasks and Notion-style docs in a single PostgreSQL database. A built-in chat and external agents (Claude Code, Codex, Gemini CLI and other MCP clients) read and write that data through the same core. Each agent has its own connection, with the write permissions and places you choose, and what it writes can be reviewed and undone. It runs on your own machine with Docker Compose.
 
@@ -53,17 +50,11 @@ The interface is in English (the default) and Brazilian Portuguese.
 
 **Docs.** Block docs with references to tasks, tables and version history.
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/docs-dark.webp">
-  <img src="docs/assets/docs-light.webp" alt="A doc about hybrid search, with links to tasks and a table" width="100%">
-</picture>
+<img src="docs/assets/docs.webp" alt="A doc about hybrid search, with links to tasks and a table" width="100%">
 
 **Brain.** The chat answers from your tasks and docs, shows what it looked up and suggests the next step.
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/brain-dark.webp">
-  <img src="docs/assets/brain-light.webp" alt="The Brain panel next to a task board, listing the tasks that have no assignee" width="100%">
-</picture>
+<img src="docs/assets/brain.webp" alt="The Brain panel next to a task board, listing the tasks that have no assignee" width="100%">
 
 The screenshots use sample data.
 
