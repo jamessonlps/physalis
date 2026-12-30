@@ -12,6 +12,7 @@ const editorContract = await import('#lib/doc-block-editor');
 const references = await import('#lib/references');
 const catalog = await import('../domain/doc-block-editor/catalog');
 const presence = await import('#domain/doc-presence');
+const { DocsScreen } = await import('#screens/docs-screen');
 const { m } = await import('@physalis/i18n');
 
 const peer = (name: string, self = false) => ({ id: name, name, self });
@@ -26,6 +27,42 @@ describe('[i18n:docs-en] the docs texts in English', () => {
   it('[i18n:docs-en] words and docs counted with 0, 1 and 2', () => {
     expect([0, 1, 2].map((count) => m.docs.words({ count }))).toEqual(['0 words', '1 word', '2 words']);
     expect([0, 1, 2].map((count) => m.docs.count({ count }))).toEqual(['0 docs', '1 doc', '2 docs']);
+  });
+
+  it('[i18n:docs-en] "All docs" starts with the folders collapsed, and an open one shows five docs and says how many are left', () => {
+    const folder = { id: 'intake', name: 'Intake', kind: 'folder' as const };
+    const docs = Array.from({ length: 8 }, (_, index) => ({
+      id: `DOC-${String(index)}`,
+      title: `Note ${String(index)}`,
+      location: [{ id: 'work', name: 'Work', kind: 'space' as const }, folder],
+      excerpt: '',
+      updatedAt: `2026-11-0${String(index + 1)}T12:00:00.000Z`,
+      updatedBy: { id: 'you', kind: 'human' as const, name: 'You' },
+      editors: [],
+      source: null,
+      wordCount: 0,
+    }));
+    const screen = (defaultToggled: string[]) => renderToStaticMarkup(
+      createElement(DocsScreen, {
+        state: 'ready',
+        location: [],
+        spaces: [{ id: 'work', name: 'Work', folders: [{ id: 'intake', name: 'Intake', lists: [] }], lists: [] }],
+        docs,
+        total: docs.length,
+        query: '',
+        onQueryChange: () => undefined,
+        now: '2026-11-30T12:00:00.000Z',
+        defaultToggled,
+      }),
+    );
+    const markup = screen(['folder:intake']);
+
+    expect(screen([])).not.toContain('Note');
+
+    expect([...markup.matchAll(/Note \d/g)].map(([title]) => title)).toEqual(['Note 7', 'Note 6', 'Note 5', 'Note 4', 'Note 3']);
+    expect(markup).toContain('aria-label="3 more docs in Intake"');
+    expect([1, 2].map((count) => m.docs.moreDocs({ count }))).toEqual(['1 more doc', '2 more docs']);
+    expect([1, 2].map((count) => m.docs.foundIn({ docs: m.docs.count({ count }), count }))).toEqual(['1 doc in 1 space', '2 docs in 2 spaces']);
   });
 
   it('[i18n:docs-en] the blocks a version touched and its accessible name', () => {

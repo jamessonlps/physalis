@@ -1,5 +1,6 @@
 import { useState } from 'react';
 
+import { outlineDocs, outlineSpaces } from '#fixtures/docs-outline';
 import { NOW } from '#fixtures/tasks';
 import { sampleDocs } from '#fixtures/workspace';
 import type { PathSegment } from '#lib/domain';
@@ -41,6 +42,7 @@ const meta = {
   args: {
     state: 'ready',
     location: folder,
+    spaces: sampleSpacesWithDocs,
     docs: sampleDocs,
     total: sampleDocs.length,
     query: '',
@@ -51,8 +53,8 @@ const meta = {
   },
   render: (args) => <Interactive {...args} />,
   decorators: [
-    (Story) => (
-      <AppFrame section="docs" library={{ docCount: 6, imports: true }} spaces={sampleSpacesWithDocs} editing>
+    (Story, { args }) => (
+      <AppFrame section="docs" library={{ docCount: args.total, imports: true }} spaces={args.spaces} editing>
         <Story />
       </AppFrame>
     ),
@@ -64,7 +66,20 @@ type Story = StoryObj<typeof meta>;
 
 export const Default: Story = { name: 'Default' };
 
-export const AllDocs: Story = { name: 'All docs', args: { location: [] } };
+const everywhere = { location: [], spaces: outlineSpaces, docs: outlineDocs, total: outlineDocs.length };
+
+export const AllDocs: Story = { name: 'All docs', args: everywhere };
+
+export const AllDocsWithSearch: Story = { name: 'All docs, with search', args: { ...everywhere, query: 'review' } };
+
+export const AllDocsFoldersOpen: Story = {
+  name: 'All docs, with folders open',
+  args: { ...everywhere, defaultToggled: ['folder:f-intake', 'folder:f-documents', 'folder:f-platform', 'space:sp-personal'] },
+};
+
+export const AllDocsLoading: Story = { name: 'All docs, loading', args: { ...everywhere, state: 'loading', docs: [], total: 0 } };
+
+export const AllDocsMobile: Story = { name: 'All docs, on a phone', args: everywhere, globals: MOBILE_GLOBALS, tags: ['mobile'] };
 
 export const WithSearch: Story = { name: 'With search', args: { query: 'restore', docs: sampleDocs.slice(3, 4) } };
 
