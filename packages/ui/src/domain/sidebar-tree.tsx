@@ -66,6 +66,7 @@ import { DocActionsMenu } from './doc-actions-menu';
 import { HierarchyNameDialog, type HierarchyKind, type HierarchyNameRequest } from './hierarchy-name-dialog';
 import { MoveStructureDialog, type MoveStructureSubject } from './move-structure-dialog';
 import type {} from './dnd-kit-jsx';
+import { SpaceMark } from './space-mark';
 
 export interface HierarchyCreateInput {
   kind: HierarchyKind;
@@ -365,17 +366,6 @@ function Disclosure({ open }: { open: boolean }) {
       aria-hidden
       className={cn('size-3.5 shrink-0 text-muted-foreground transition-transform duration-fast', open && 'rotate-90')}
     />
-  );
-}
-
-function SpaceMark({ name }: { name: string }) {
-  return (
-    <span
-      aria-hidden
-      className="flex size-5 shrink-0 items-center justify-center rounded-sm bg-foreground text-2xs font-bold text-background"
-    >
-      {name.charAt(0).toUpperCase()}
-    </span>
   );
 }
 

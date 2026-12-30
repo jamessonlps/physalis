@@ -34,7 +34,8 @@ function DocsRoute() {
   const writes = useDocWrites();
   const retry = useRetry();
   const { now } = useClock();
-  const firstSpace = useHierarchy().data?.[0];
+  const spaces = useHierarchy().data ?? [];
+  const firstSpace = spaces[0];
   const target: HierarchyTarget | null = location ?? (firstSpace ? { kind: 'space', id: firstSpace.id } : null);
   const [query, setQuery] = useState('');
   const all = docs.data?.docs ?? [];
@@ -48,6 +49,7 @@ function DocsRoute() {
     <DocsScreen
       state={screenStateOf(docs)}
       location={docs.data?.location ?? []}
+      spaces={spaces}
       docs={shown}
       total={all.length}
       query={query}
